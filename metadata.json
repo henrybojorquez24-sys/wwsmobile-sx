@@ -1,0 +1,8 @@
+{
+  "name": "wwsmobile sx \u0026 Chromium Code Search Explorer",
+  "description": "wwsmobile sx messaging client featuring chats, voice notes, status, and direct link generation alongside the interactive Chromium IntentHandler code search.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

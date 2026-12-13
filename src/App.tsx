@@ -1,0 +1,804 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  MessageSquare,
+  Code2,
+  Cpu,
+  ExternalLink,
+  Sun,
+  Moon,
+  Sparkles,
+  PhoneCall,
+  Radio,
+  ArrowLeft,
+  Camera,
+  Settings,
+  X,
+  Check,
+  Copy,
+  Link2,
+  UserCheck,
+  RotateCcw,
+} from 'lucide-react';
+import { WhatsAppClient } from './components/whatsapp/WhatsAppClient';
+import { ChromiumCodeSearch } from './components/chromium/ChromiumCodeSearch';
+import { IntentStudio } from './components/intent/IntentStudio';
+import { EtaAIEngine } from './components/eta/EtaAIEngine';
+import { SkanerStudio } from './components/sscaner/SkanerStudio';
+import { INITIAL_CONTACTS, INITIAL_MESSAGES, STATUS_STORIES } from './data/mockData';
+import { Contact, Message } from './types';
+import { abrirWhatsApp } from './utils/whatsapp';
+
+const DEFAULT_AVATAR = '/src/assets/images/avatar_sofia_1794140295693.jpg';
+const PROFILE_STORAGE_KEY = 'wwsmobile_sx_user_profile_v1';
+
+interface UserProfileState {
+  name: string;
+  email: string;
+  avatar: string;
+}
+
+export default function App() {
+  const [currentTab, setCurrentTab] = useState<'whatsapp' | 'eta' | 'chromium' | 'intent' | 'sscaner'>('whatsapp');
+  const [contacts, setContacts] = useState<Contact[]>(INITIAL_CONTACTS);
+  const [messages, setMessages] = useState<Record<string, Message[]>>(INITIAL_MESSAGES);
+  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [highlightMatchIndex, setHighlightMatchIndex] = useState(0);
+  const [intentPrefillUrl, setIntentPrefillUrl] = useState<string>('');
+
+  // Profile, Navigation Box & Settings Modal state
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  const [userProfile, setUserProfile] = useState<UserProfileState>(() => {
+    try {
+      const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          name: parsed.name || 'Henry Bojorquez',
+          email: parsed.email || 'henrybojorquez24@gmail.com',
+          avatar: parsed.avatar || DEFAULT_AVATAR,
+        };
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {
+      name: 'Henry Bojorquez',
+      email: 'henrybojorquez24@gmail.com',
+      avatar: DEFAULT_AVATAR,
+    };
+  });
+
+  // Sync route /sistemobile.ai.studio/sx and read linked account params if redirected from bridge
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qEmail = params.get('email') || params.get('cuenta');
+      const qName = params.get('name') || params.get('nombre');
+      const qAvatar = params.get('avatar');
+      const qTab = params.get('tab');
+
+      if (qEmail || qName || qAvatar) {
+        setUserProfile((prev) => {
+          const updated = {
+            name: qName || prev.name,
+            email: qEmail || prev.email,
+            avatar: qAvatar || prev.avatar,
+          };
+          localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(updated));
+          return updated;
+        });
+      }
+
+      if (qTab && ['whatsapp', 'eta', 'chromium', 'intent', 'sscaner'].includes(qTab)) {
+        setCurrentTab(qTab as any);
+      }
+
+      if (window.location.pathname === '/' || window.location.pathname === '/sx') {
+        window.history.replaceState(null, '', `/sistemobile.ai.studio/sx${window.location.search}`);
+      }
+    } catch {
+      // ignore history/storage errors
+    }
+  }, []);
+
+  // Persist user profile changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(userProfile));
+    } catch {
+      // ignore quota errors
+    }
+  }, [userProfile]);
+
+  // Close profile menu when clicking outside
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [profileMenuOpen]);
+
+  const handleGalleryPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setUserProfile((prev) => ({ ...prev, avatar: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  // Auto reply and META ★ AI responses generator
+  const handleSendMessage = async (contactId: string, text: string) => {
+    const newMessage: Message = {
+      id: `msg-${Date.now()}`,
+      senderId: 'me',
+      text,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isOutgoing: true,
+      status: 'delivered',
+    };
+
+    setMessages((prev) => ({
+      ...prev,
+      [contactId]: [...(prev[contactId] || []), newMessage],
+    }));
+
+    // Update last message in contacts list
+    setContacts((prev) =>
+      prev.map((c) =>
+        c.id === contactId
+          ? {
+              ...c,
+              lastMessage: {
+                text,
+                timestamp: newMessage.timestamp,
+                isOutgoing: true,
+                status: 'delivered',
+              },
+            }
+          : c
+      )
+    );
+
+    // If message is sent to META ★ AI contact
+    if (contactId === 'eta-ai') {
+      try {
+        const response = await fetch('/api/eta-ai/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await response.json();
+
+        const replyMsg: Message = {
+          id: `eta-${Date.now()}`,
+          senderId: 'eta-ai',
+          text: data.reply || '★ Respuesta generada por **META ★**',
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isOutgoing: false,
+          status: 'read',
+          type: data.imageUrl ? 'image' : data.toolUsed === 'code' ? 'code' : 'text',
+          mediaUrl: data.imageUrl,
+          codeSnippet: data.toolUsed === 'code' ? { language: 'java', code: `// IntentHandler WhatsApp Check\nif (IntentHandler.isWhatsAppIntent(intent)) {\n    sanitizeIntentForExternalApp(intent);\n    IntentUtils.safeStartActivity(ctx, intent);\n}` } : undefined,
+        };
+
+        setMessages((prev) => ({
+          ...prev,
+          'eta-ai': [...(prev['eta-ai'] || []), replyMsg],
+        }));
+
+        setContacts((prev) =>
+          prev.map((c) =>
+            c.id === 'eta-ai'
+              ? {
+                  ...c,
+                  lastMessage: {
+                    text: replyMsg.text.slice(0, 75),
+                    timestamp: replyMsg.timestamp,
+                    isOutgoing: false,
+                    status: 'read',
+                  },
+                }
+              : c
+          )
+        );
+        return;
+      } catch (err) {
+        console.error('Error fetching META ★ reply:', err);
+      }
+    }
+
+    // Standard contacts auto-reply after 1.2s
+    setTimeout(() => {
+      let replyText = '¡Recibido! Revisando los logs de Chromium para verificar la compatibilidad.';
+      if (text.toLowerCase().includes('intent') || text.toLowerCase().includes('android')) {
+        replyText =
+          'Exacto, en IntentHandler.java se valida com.whatsapp mediante isWhatsAppIntent() antes de despachar.';
+      } else if (text.toLowerCase().includes('wa.me') || text.toLowerCase().includes('link') || text.toLowerCase().includes('enlace')) {
+        replyText =
+          'Los enlaces wa.me se redirigen automáticamente a la app nativa si está presente en el sistema Android.';
+      } else if (contactId === 'sofia') {
+        replyText =
+          '¡Buen punto! Acabo de enviar el patch a revisión en Chromium Gerrit para asegurar el flag EXTRA_FROM_SEND_TAB_TO_SELF.';
+      } else if (contactId === 'carlos') {
+        replyText =
+          'Genial, funciona fluido tanto en Chrome Android como en la sesión de WhatsApp Web.';
+      }
+
+      const replyMsg: Message = {
+        id: `reply-${Date.now()}`,
+        senderId: contactId,
+        text: replyText,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isOutgoing: false,
+        status: 'read',
+      };
+
+      setMessages((prev) => ({
+        ...prev,
+        [contactId]: [...(prev[contactId] || []), replyMsg],
+      }));
+
+      // Mark user message as read
+      setMessages((prev) => ({
+        ...prev,
+        [contactId]: (prev[contactId] || []).map((m) =>
+          m.id === newMessage.id ? { ...m, status: 'read' } : m
+        ),
+      }));
+
+      setContacts((prev) =>
+        prev.map((c) =>
+          c.id === contactId
+            ? {
+                ...c,
+                lastMessage: {
+                  text: replyText,
+                  timestamp: replyMsg.timestamp,
+                  isOutgoing: false,
+                  status: 'read',
+                },
+              }
+            : c
+        )
+      );
+    }, 1200);
+  };
+
+  const handleAddContact = (newContact: Contact) => {
+    setContacts((prev) => [newContact, ...prev]);
+  };
+
+  const toggleTheme = () => {
+    setIsDarkMode(!isDarkMode);
+    if (!isDarkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  };
+
+  const canonicalPublishedPath = `${typeof window !== 'undefined' ? window.location.origin : ''}/sistemobile.ai.studio/sx`;
+
+  return (
+    <div className={`h-screen w-full max-w-full flex flex-col overflow-hidden ${isDarkMode ? 'dark bg-[#0c1317]' : 'bg-[#f0f2f5]'}`}>
+      {/* Hidden gallery input for profile photo */}
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleGalleryPhotoChange}
+        className="hidden"
+      />
+
+      {/* Top Bar: Left (Atrás -> wwsmobile.ai.studio + Profile Circle + Brand) | Right (Theme + Motor) */}
+      <header className="min-h-14 w-full max-w-full min-w-0 px-3 sm:px-5 py-2 bg-[#202c33] dark:bg-[#111b21] border-b border-[#2a3942] dark:border-[#222e35] flex items-center justify-between gap-2 shrink-0 z-40 select-none relative">
+        {/* Top-Left Zone: Atrás button + Profile Circle + Brand */}
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 relative" ref={profileMenuRef}>
+          {/* Atrás button -> https://wwsmobile.ai.studio/ */}
+          <a
+            href="https://wwsmobile.ai.studio/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#111b21]/80 hover:bg-[#2a3942] text-[#e9edef] border border-[#374248] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+            title="Atrás · Volver a https://wwsmobile.ai.studio/"
+          >
+            <ArrowLeft className="w-3.5 h-3.5 text-[#39ff14]" />
+            <span>Atrás</span>
+          </a>
+
+          {/* Profile Circle button (opens nav box & gallery photo) */}
+          <button
+            type="button"
+            onClick={() => setProfileMenuOpen((prev) => !prev)}
+            className={`relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-[#00a884] via-[#39ff14] to-[#00ffcc] shrink-0 transition-transform active:scale-95 cursor-pointer ${
+              profileMenuOpen ? 'ring-2 ring-[#39ff14] shadow-[0_0_12px_#39ff14]' : 'hover:scale-105'
+            }`}
+            title="Perfil y Menú WWSMobile SX"
+            aria-label="Abrir menú de perfil WWSMobile SX"
+          >
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#111b21]">
+              <img
+                src={userProfile.avatar}
+                alt={userProfile.name}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#39ff14] border-2 border-[#111b21] rounded-full" />
+          </button>
+
+          {/* Brand wordmark */}
+          <span className="text-sm sm:text-base font-bold tracking-tight text-[#39ff14] whitespace-nowrap font-mono truncate">
+            WWSMobile SX
+          </span>
+
+          {/* Profile & Navigation Box ("cuadro") */}
+          {profileMenuOpen && (
+            <div className="absolute left-0 top-12 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-[#111b21] border border-[#2a3942] rounded-2xl shadow-2xl overflow-hidden z-50 text-[#e9edef] animate-in fade-in duration-150">
+              {/* Account & Gallery Profile Photo Header */}
+              <div className="p-4 bg-gradient-to-br from-[#182229] via-[#111b21] to-[#061c11] border-b border-[#222e35]">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="relative w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#00a884] via-[#39ff14] to-[#00ffcc] shrink-0 group cursor-pointer"
+                    title="Cambiar foto de perfil desde galería"
+                  >
+                    <div className="w-full h-full rounded-full overflow-hidden bg-[#0c1317]">
+                      <img
+                        src={userProfile.avatar}
+                        alt={userProfile.name}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:opacity-75 transition-opacity"
+                      />
+                    </div>
+                    <span className="absolute bottom-0 right-0 w-5 h-5 rounded-full bg-[#39ff14] text-[#020b05] flex items-center justify-center border-2 border-[#111b21] shadow">
+                      <Camera className="w-3 h-3" />
+                    </span>
+                  </button>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-bold text-white truncate">{userProfile.name}</div>
+                    <div className="text-[11px] text-[#8696a0] truncate font-mono">{userProfile.email}</div>
+                    <button
+                      type="button"
+                      onClick={() => galleryInputRef.current?.click()}
+                      className="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#00a884]/20 hover:bg-[#00a884]/30 text-[#39ff14] border border-[#00a884]/40 text-[10px] font-medium transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-3 h-3" />
+                      <span>Cambiar foto de galería</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Connected account bridge indicator */}
+                <div className="mt-3 pt-2.5 border-t border-white/10 text-[10px] text-[#8696a0] space-y-0.5 font-mono">
+                  <div className="flex items-center gap-1 text-[#00a884]">
+                    <UserCheck className="w-3 h-3 shrink-0" />
+                    <span className="truncate">Cuenta vinculada a wwsmobile.ai.studio</span>
+                  </div>
+                  <div className="truncate text-[#8696a0]/80">
+                    Registro: msncorreodigital.ai.studio · sistemobile.ai.studio
+                  </div>
+                </div>
+              </div>
+
+              {/* Navigation Buttons Box (from screenshot 2) */}
+              <div className="p-2 space-y-1 max-h-[55vh] overflow-y-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentTab('whatsapp');
+                    setProfileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    currentTab === 'whatsapp'
+                      ? 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/40'
+                      : 'text-[#e9edef] hover:bg-[#202c33]'
+                  }`}
+                >
+                  <MessageSquare className="w-4 h-4 shrink-0" />
+                  <span>WWSMobile SX</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentTab('eta');
+                    setProfileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    currentTab === 'eta'
+                      ? 'bg-[#39ff14]/20 text-[#39ff14] border border-[#39ff14]/40'
+                      : 'text-[#39ff14] hover:bg-[#202c33]'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>WWSMobile SX Cyberspace</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHighlightMatchIndex(0);
+                    setCurrentTab('chromium');
+                    setProfileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    currentTab === 'chromium'
+                      ? 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/40'
+                      : 'text-[#e9edef] hover:bg-[#202c33]'
+                  }`}
+                >
+                  <Code2 className="w-4 h-4 shrink-0" />
+                  <span>Chromium Code Search</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentTab('intent');
+                    setProfileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    currentTab === 'intent'
+                      ? 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/40'
+                      : 'text-[#e9edef] hover:bg-[#202c33]'
+                  }`}
+                >
+                  <Cpu className="w-4 h-4 shrink-0" />
+                  <span>Intent Studio</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentTab('sscaner');
+                    setProfileMenuOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    currentTab === 'sscaner'
+                      ? 'bg-[#ff1e38]/20 text-[#ff5566] border border-[#ff1e38]/40'
+                      : 'text-[#ff8899] hover:bg-[#202c33] hover:text-white'
+                  }`}
+                >
+                  <Radio className="w-4 h-4 text-[#ff1e38] shrink-0 animate-pulse" />
+                  <span>SSCANER-INTEL</span>
+                </button>
+
+                <a
+                  href="https://issues.chromium.org/457696388"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setProfileMenuOpen(false)}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-[#e9edef] hover:bg-[#202c33] transition-colors"
+                >
+                  <span className="flex items-center gap-3">
+                    <ExternalLink className="w-4 h-4 text-[#8696a0] shrink-0" />
+                    <span>Incidencias</span>
+                  </span>
+                  <span className="text-[10px] text-[#8696a0]">Chromium</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    abrirWhatsApp();
+                    setProfileMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#39ff14] hover:bg-[#202c33] transition-colors cursor-pointer"
+                >
+                  <PhoneCall className="w-4 h-4 shrink-0" />
+                  <span>Servicio</span>
+                </button>
+              </div>
+
+              {/* Bottom of Profile Box: Ajustes button */}
+              <div className="p-2 bg-[#182229] border-t border-[#222e35]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMenuOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-[#e9edef] bg-[#202c33] hover:bg-[#2a3942] border border-[#374248] transition-colors cursor-pointer"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Settings className="w-4 h-4 text-[#00a884]" />
+                    <span>Ajustes</span>
+                  </span>
+                  <span className="text-[10px] text-[#8696a0] font-mono">Cuenta y URL</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Zone: Theme Toggle + Primary Action */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button
+            onClick={toggleTheme}
+            className="p-1.5 rounded-lg text-[#8696a0] hover:text-[#e9edef] hover:bg-[#202c33] transition-colors"
+            title={isDarkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          >
+            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          {currentTab === 'eta' ? (
+            <button
+              onClick={() => setCurrentTab('whatsapp')}
+              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#111b21] bg-[#00a884] hover:bg-[#00a884]/90 rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-xs flex items-center gap-1.5"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Abrir WWSMobile SX</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setCurrentTab('eta')}
+              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#020b05] bg-[#39ff14] hover:bg-[#39ff14]/90 rounded-lg transition-all whitespace-nowrap shrink-0 shadow-lg shadow-[#00ff66]/20 flex items-center gap-1.5 font-mono"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Motor WWSMobile SX</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Viewport */}
+      <main className="flex-1 min-h-0 min-w-0 w-full overflow-hidden relative">
+        {currentTab === 'whatsapp' && (
+          <WhatsAppClient
+            contacts={contacts}
+            messages={messages}
+            stories={STATUS_STORIES}
+            userAvatar={userProfile.avatar}
+            userName={userProfile.name}
+            onSendMessage={handleSendMessage}
+            onAddContact={handleAddContact}
+            onOpenEtaAIEngine={() => setCurrentTab('eta')}
+            onSwitchToCodeSearch={(matchIdx) => {
+              setHighlightMatchIndex(matchIdx || 0);
+              setCurrentTab('chromium');
+            }}
+            onSwitchToIntentStudio={(url) => {
+              setIntentPrefillUrl(url || '');
+              setCurrentTab('intent');
+            }}
+          />
+        )}
+
+        {currentTab === 'eta' && (
+          <EtaAIEngine
+            onShareToWhatsApp={(text, mediaUrl) => {
+              const sharedMsg: Message = {
+                id: `shared-${Date.now()}`,
+                senderId: 'eta-ai',
+                text,
+                timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                isOutgoing: false,
+                status: 'read',
+                type: mediaUrl ? 'image' : 'text',
+                mediaUrl,
+              };
+              setMessages((prev) => ({
+                ...prev,
+                'eta-ai': [...(prev['eta-ai'] || []), sharedMsg],
+              }));
+              setCurrentTab('whatsapp');
+            }}
+            onOpenCodeSearch={() => setCurrentTab('chromium')}
+          />
+        )}
+
+        {currentTab === 'chromium' && (
+          <ChromiumCodeSearch
+            initialMatchIndex={highlightMatchIndex}
+            onOpenIntentSimulator={(dataUri) => {
+              setIntentPrefillUrl(dataUri || '');
+              setCurrentTab('intent');
+            }}
+            onOpenWhatsAppClient={() => setCurrentTab('whatsapp')}
+          />
+        )}
+
+        {currentTab === 'intent' && (
+          <IntentStudio
+            initialUrl={intentPrefillUrl}
+            onOpenWhatsAppChat={(phone, text) => {
+              setCurrentTab('whatsapp');
+            }}
+            onOpenCodeSearchMatch={(matchIdx) => {
+              setHighlightMatchIndex(matchIdx);
+              setCurrentTab('chromium');
+            }}
+          />
+        )}
+
+        {currentTab === 'sscaner' && (
+          <SkanerStudio
+            onOpenWhatsApp={() => setCurrentTab('whatsapp')}
+          />
+        )}
+      </main>
+
+      {/* Settings Modal ("Ajustes") */}
+      {settingsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md bg-[#111b21] border border-[#2a3942] rounded-2xl shadow-2xl overflow-hidden text-[#e9edef] flex flex-col max-h-[90vh]">
+            <div className="flex items-center justify-between px-5 py-4 bg-[#202c33] border-b border-[#2a3942]">
+              <div className="flex items-center gap-2.5">
+                <Settings className="w-5 h-5 text-[#00a884]" />
+                <div>
+                  <h2 className="text-sm font-bold text-white">Ajustes de WWSMobile SX</h2>
+                  <p className="text-[11px] text-[#8696a0]">Perfil conectado y acceso principal</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="p-1.5 rounded-lg text-[#8696a0] hover:text-white hover:bg-[#374248] transition-colors cursor-pointer"
+                aria-label="Cerrar ajustes"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5 overflow-y-auto">
+              {/* Profile Photo Gallery Picker */}
+              <div className="flex items-center gap-4">
+                <div className="relative w-16 h-16 rounded-full p-[2px] bg-gradient-to-tr from-[#00a884] via-[#39ff14] to-[#00ffcc] shrink-0">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-[#0c1317]">
+                    <img
+                      src={userProfile.avatar}
+                      alt={userProfile.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-white">Foto de perfil (Galería)</div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => galleryInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00a884] hover:bg-[#00a884]/90 text-[#111b21] text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Elegir de galería</span>
+                    </button>
+                    {userProfile.avatar !== DEFAULT_AVATAR && (
+                      <button
+                        type="button"
+                        onClick={() => setUserProfile((prev) => ({ ...prev, avatar: DEFAULT_AVATAR }))}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#202c33] hover:bg-[#2a3942] text-[#8696a0] hover:text-white text-xs border border-[#374248] transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Restablecer</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Linked Account Info */}
+              <div className="space-y-3 pt-3 border-t border-[#222e35]">
+                <div className="text-xs font-semibold text-[#00a884] flex items-center gap-1.5">
+                  <UserCheck className="w-4 h-4" />
+                  <span>Cuenta principal vinculada</span>
+                </div>
+                <p className="text-[11px] text-[#8696a0] leading-relaxed">
+                  Misma cuenta registrada en <span className="text-[#e9edef] font-mono">msncorreodigital.ai.studio</span> y conectada con <span className="text-[#e9edef] font-mono">sistemobile.ai.studio</span> para acceder a <span className="text-[#e9edef] font-mono">wwsmobile.ai.studio</span>.
+                </p>
+
+                <div>
+                  <label className="block text-[11px] text-[#8696a0] mb-1">Nombre de usuario</label>
+                  <input
+                    type="text"
+                    value={userProfile.name}
+                    onChange={(e) => setUserProfile((prev) => ({ ...prev, name: e.target.value }))}
+                    className="w-full bg-[#182229] border border-[#2a3942] rounded-lg px-3 py-2 text-xs text-[#e9edef] focus:outline-none focus:border-[#00a884]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-[#8696a0] mb-1">Correo de cuenta registrada</label>
+                  <input
+                    type="email"
+                    value={userProfile.email}
+                    onChange={(e) => setUserProfile((prev) => ({ ...prev, email: e.target.value }))}
+                    className="w-full bg-[#182229] border border-[#2a3942] rounded-lg px-3 py-2 text-xs font-mono text-[#e9edef] focus:outline-none focus:border-[#00a884]"
+                  />
+                </div>
+              </div>
+
+              {/* Published URL Route & Main Bridge */}
+              <div className="space-y-2.5 pt-3 border-t border-[#222e35]">
+                <div className="text-xs font-semibold text-white flex items-center gap-1.5">
+                  <Link2 className="w-4 h-4 text-[#39ff14]" />
+                  <span>Ruta de acceso WWSMobile SX</span>
+                </div>
+                <div className="flex items-center gap-2 bg-[#0c1317] border border-[#2a3942] rounded-lg p-2.5">
+                  <code className="text-[11px] text-[#39ff14] font-mono flex-1 truncate">
+                    {canonicalPublishedPath}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(canonicalPublishedPath);
+                      setCopiedUrl(true);
+                      setTimeout(() => setCopiedUrl(false), 2000);
+                    }}
+                    className="p-1.5 rounded hover:bg-[#202c33] text-[#8696a0] hover:text-white transition-colors shrink-0 cursor-pointer"
+                    title="Copiar URL"
+                  >
+                    {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#39ff14]" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+
+                <a
+                  href="https://wwsmobile.ai.studio/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#374248] text-xs font-medium text-[#e9edef] transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#39ff14]" />
+                    <span>Volver a wwsmobile.ai.studio</span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#8696a0]" />
+                </a>
+              </div>
+
+              {/* Theme Toggle */}
+              <div className="flex items-center justify-between pt-3 border-t border-[#222e35]">
+                <span className="text-xs text-[#e9edef]">Apariencia de la plataforma</span>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#374248] text-xs font-medium transition-colors cursor-pointer"
+                >
+                  {isDarkMode ? (
+                    <>
+                      <Moon className="w-3.5 h-3.5 text-[#00a884]" />
+                      <span>Modo Oscuro</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sun className="w-3.5 h-3.5 text-amber-400" />
+                      <span>Modo Claro</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="px-5 py-3 bg-[#202c33] border-t border-[#2a3942] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="px-4 py-1.5 rounded-lg bg-[#00a884] hover:bg-[#00a884]/90 text-[#111b21] text-xs font-bold transition-colors cursor-pointer"
+              >
+                Listo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
