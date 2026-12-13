@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { MatrixNeonCanvas } from '../matrix/MatrixNeonCanvas';
 import { SafeMarkdown } from '../common/SafeMarkdown';
+import { VoiceLiveAIButtons } from './VoiceLiveAIButtons';
 
 export interface EtaMessage {
   id: string;
@@ -191,6 +192,9 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
       }
 
       setMessages((prev) => [...prev, replyMsg]);
+      if (currentTool === 'voice' || forceTool === 'voice') {
+        handleSpeakText(replyMsg.text);
+      }
     } catch (e) {
       // Offline fallback
       const fallbackMsg: EtaMessage = {
@@ -581,9 +585,16 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
         </div>
       )}
 
-      {/* BOTTOM INPUT DOCK WITH META AI TOOLS */}
+      {/* BOTTOM INPUT DOCK WITH 4 3D AI VOICE BUTTONS & TOOLS */}
       <div className="relative z-20 p-3 sm:p-4 bg-[#031308]/90 backdrop-blur-md border-t border-[#00ff66]/30 shrink-0 min-w-0">
-        <div className="max-w-3xl mx-auto space-y-2 min-w-0">
+        <div className="max-w-3xl mx-auto space-y-2.5 min-w-0">
+          <VoiceLiveAIButtons
+            compact={true}
+            onSendVoicePrompt={(spokenText) => {
+              handleSend(spokenText, 'voice');
+            }}
+          />
+
           {/* Active Tool Indicator Pill */}
           {activeTool && (
             <div className="flex items-center justify-between px-3 py-1 bg-[#052413] border border-[#00ff66]/40 rounded-lg text-xs font-mono text-[#39ff14]">

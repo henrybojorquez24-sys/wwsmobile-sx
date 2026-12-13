@@ -82,7 +82,7 @@ export const StatusViewerModal: React.FC<StatusViewerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
       {/* Container simulating phone/web story viewer */}
       <div className="relative w-full max-w-md h-[580px] bg-[#111b21] rounded-2xl overflow-hidden shadow-2xl flex flex-col justify-between border border-[#374248]">
         {/* Progress bars */}

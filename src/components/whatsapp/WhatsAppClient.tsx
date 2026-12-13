@@ -26,13 +26,16 @@ import {
   Zap,
   RefreshCw,
   ArrowLeft,
+  UserPlus,
 } from 'lucide-react';
 import { Contact, Message, StatusStory } from '../../types';
 import { DirectChatModal } from './DirectChatModal';
+import { AddAccountUserModal } from './AddAccountUserModal';
 import { StatusViewerModal } from './StatusViewerModal';
 import { CallModal } from './CallModal';
 import { MatrixBlueChatCanvas } from '../matrix/MatrixBlueChatCanvas';
 import { SafeMarkdown } from '../common/SafeMarkdown';
+import { VoiceLiveAIButtons } from '../eta/VoiceLiveAIButtons';
 
 interface WhatsAppClientProps {
   contacts: Contact[];
@@ -66,6 +69,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
   const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'groups'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showDirectModal, setShowDirectModal] = useState(false);
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [selectedStoryIndex, setSelectedStoryIndex] = useState(0);
   const [callActive, setCallActive] = useState<{ type: 'voice' | 'video'; open: boolean }>({
@@ -136,19 +140,30 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
   });
 
   return (
-    <div className="flex h-full w-full max-w-full min-w-0 bg-[#111b21] text-[#e9edef] overflow-hidden select-none">
-      {/* LEFT SIDEBAR: Contacts & Navigation (single column below 1024px when no chat selected, two columns on >=1024px) */}
+    <div className="flex h-full w-full max-w-full min-w-0 bg-[#040c1f] text-[#e9edef] overflow-hidden select-none">
+      {/* LEFT SIDEBAR: Home Screen with Attached Image & Neon Blue/Gold Glow */}
       <aside
         className={`${
           selectedContact ? 'hidden lg:flex' : 'flex'
-        } w-full lg:w-[380px] xl:w-[420px] h-full flex-col border-r border-[#222e35] bg-[#111b21] shrink-0 min-w-0`}
+        } relative w-full lg:w-[380px] xl:w-[420px] h-full flex-col border-r border-[#38bdf8]/30 bg-[#040c1f] shrink-0 min-w-0 overflow-hidden shadow-[inset_-1px_0_24px_rgba(56,189,248,0.12)]`}
       >
+        {/* Background Image + Neon Glow Atmosphere */}
+        <img
+          src="/assets/aistudio/Screenshot_2026-12-13-04-35-08-69_40deb401b9ffe8e1df2f1cc5ba480b12_4958fa2c.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-40 saturate-150 contrast-110 scale-105"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#040c1f]/80 via-[#071636]/70 to-[#030917]/90" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(250,204,21,0.22),transparent_58%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_12%,rgba(56,189,248,0.24),transparent_52%)]" />
+
         {/* User profile & action icons */}
-        <div className="h-16 px-4 bg-[#202c33] flex items-center justify-between border-b border-[#222e35] shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="relative cursor-pointer" onClick={() => setShowStatusModal(true)}>
-              <div className="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-[#00a884] to-[#25d366]">
-                <div className="w-full h-full rounded-full overflow-hidden bg-[#111b21]">
+        <div className="relative z-10 h-16 px-4 bg-[#071530]/80 backdrop-blur-md flex items-center justify-between border-b border-[#38bdf8]/25 shrink-0 shadow-[0_2px_16px_rgba(56,189,248,0.12)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative cursor-pointer shrink-0" onClick={() => setShowStatusModal(true)}>
+              <div className="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-[#fbbf24] via-[#38bdf8] to-[#00e676] shadow-[0_0_12px_rgba(250,204,21,0.45)]">
+                <div className="w-full h-full rounded-full overflow-hidden bg-[#040c1f]">
                   <img
                     src={userAvatar}
                     alt={userName}
@@ -157,26 +172,33 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                   />
                 </div>
               </div>
-              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#00a884] border-2 border-[#202c33] rounded-full" />
+              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#00e676] border-2 border-[#071530] rounded-full shadow-[0_0_6px_#00e676]" />
             </div>
-            <div>
-              <span className="text-sm font-semibold text-[#e9edef]">{userName}</span>
-              <p className="text-[11px] text-[#8696a0]">v2.2415 · Conectado</p>
+            <div className="min-w-0">
+              <span className="text-sm font-semibold text-white truncate block drop-shadow-[0_0_8px_rgba(56,189,248,0.45)]">{userName}</span>
+              <p className="text-[11px] text-[#7dd3fc] truncate">v2.2415 · Conectado</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 text-[#aebac1]">
+          <div className="flex items-center gap-1 text-[#bae6fd] shrink-0">
             <button
               onClick={onOpenEtaAIEngine}
-              className="p-2 rounded-full hover:bg-[#374248] text-[#39ff14] hover:text-white transition-colors relative"
+              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#fbbf24] hover:text-white transition-colors relative"
               title="Abrir Motor WWSMobile SX"
             >
-              <Sparkles className="w-5 h-5 animate-pulse" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#39ff14] rounded-full" />
+              <Sparkles className="w-5 h-5 animate-pulse drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#fbbf24] rounded-full shadow-[0_0_6px_#fbbf24]" />
+            </button>
+            <button
+              onClick={() => setShowAddUserModal(true)}
+              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#38bdf8] hover:text-white transition-colors"
+              title="Agregar usuario por cuenta (_wsx@smobile.ai)"
+            >
+              <UserPlus className="w-5 h-5 drop-shadow-[0_0_6px_rgba(56,189,248,0.65)]" />
             </button>
             <button
               onClick={() => setShowDirectModal(true)}
-              className="p-2 rounded-full hover:bg-[#374248] text-[#00a884] hover:text-white transition-colors"
+              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#00e676] hover:text-white transition-colors"
               title="Click to Chat (wa.me)"
             >
               <MessageSquarePlus className="w-5 h-5" />
@@ -186,14 +208,14 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                 setSelectedStoryIndex(0);
                 setShowStatusModal(true);
               }}
-              className="p-2 rounded-full hover:bg-[#374248] text-[#aebac1] hover:text-white transition-colors"
+              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#bae6fd] hover:text-white transition-colors"
               title="Ver Estados"
             >
               <Users className="w-5 h-5" />
             </button>
             <button
               onClick={() => onSwitchToCodeSearch(0)}
-              className="p-2 rounded-full hover:bg-[#374248] text-[#aebac1] hover:text-white transition-colors"
+              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#bae6fd] hover:text-white transition-colors"
               title="Abrir Chromium IntentHandler.java"
             >
               <Code2 className="w-5 h-5" />
@@ -204,25 +226,25 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
         {/* Featured WWSMobile SX AI Banner */}
         <div
           onClick={() => setSelectedContactId('eta-ai')}
-          className="mx-3 mt-2 mb-1 p-2.5 rounded-xl bg-gradient-to-r from-[#031d0d] via-[#052d15] to-[#031d0d] border border-[#00ff66]/40 flex items-center justify-between cursor-pointer hover:border-[#00ff66] transition-all shadow-md group select-none"
+          className="relative z-10 mx-3 mt-2.5 mb-1 p-2.5 rounded-xl bg-gradient-to-r from-[#07193a]/90 via-[#0b2758]/85 to-[#07193a]/90 backdrop-blur-md border border-[#fbbf24]/50 flex items-center justify-between cursor-pointer hover:border-[#fbbf24] transition-all shadow-[0_0_18px_rgba(250,204,21,0.18)] group select-none"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="relative w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-[#00ff66] via-[#39ff14] to-[#00ffcc] animate-pulse shrink-0">
+            <div className="relative w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-[#fbbf24] via-[#38bdf8] to-[#00e676] animate-pulse shrink-0 shadow-[0_0_10px_rgba(250,204,21,0.5)]">
               <img
                 src="/public/assets/aistudio/Meta_AI_sai_logo_transparent_20261106_022746_37f859d2.png"
                 alt="WWSMobile SX"
-                className="w-full h-full object-contain rounded-full bg-[#031107] p-0.5"
+                className="w-full h-full object-contain rounded-full bg-[#040c1f] p-0.5"
               />
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span className="text-[#39ff14]">WWSMobile SX</span>
-                <span className="text-[9px] bg-[#00ff66]/20 text-[#39ff14] px-1.5 py-0.2 rounded border border-[#00ff66]/30 font-mono">
+                <span className="text-[#fbbf24] drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]">WWSMobile SX</span>
+                <span className="text-[9px] bg-[#38bdf8]/20 text-[#7dd3fc] px-1.5 py-0.2 rounded border border-[#38bdf8]/40 font-mono">
                   WWSMobile SX AI
                 </span>
               </div>
-              <p className="text-[10px] text-[#a7f3d0]/80 truncate">
-                /imagine · /animate · Matrix Neón 60 FPS
+              <p className="text-[10px] text-[#bae6fd]/85 truncate">
+                /imagine · /animate · Neón Azul & Oro
               </p>
             </div>
           </div>
@@ -231,22 +253,22 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
               e.stopPropagation();
               onOpenEtaAIEngine?.();
             }}
-            className="px-2 py-1 text-[10px] font-mono font-bold bg-[#00ff66]/20 text-[#39ff14] border border-[#00ff66]/40 rounded hover:bg-[#00ff66]/30 transition-colors shrink-0"
+            className="px-2 py-1 text-[10px] font-mono font-bold bg-[#fbbf24]/20 text-[#fbbf24] border border-[#fbbf24]/50 rounded hover:bg-[#fbbf24]/30 transition-colors shrink-0 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
           >
             Matriz 3D
           </button>
         </div>
 
         {/* Search bar & filter pills */}
-        <div className="p-3 bg-[#111b21] space-y-2 border-b border-[#222e35]/60">
-          <div className="flex items-center gap-2 bg-[#202c33] px-3 py-1.5 rounded-lg border border-[#222e35]">
-            <Search className="w-4 h-4 text-[#8696a0]" />
+        <div className="relative z-10 p-3 bg-[#06122b]/65 backdrop-blur-md space-y-2 border-b border-[#38bdf8]/20">
+          <div className="flex items-center gap-2 bg-[#0b1d42]/80 px-3 py-1.5 rounded-lg border border-[#38bdf8]/30 focus-within:border-[#fbbf24] focus-within:shadow-[0_0_12px_rgba(250,204,21,0.2)] transition-all">
+            <Search className="w-4 h-4 text-[#7dd3fc]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar un chat o iniciar uno nuevo"
-              className="w-full bg-transparent text-xs text-[#e9edef] placeholder-[#8696a0] focus:outline-none"
+              className="w-full bg-transparent text-xs text-white placeholder-[#7dd3fc]/60 focus:outline-none"
             />
           </div>
 
@@ -254,30 +276,30 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
           <div className="flex items-center gap-1.5 pt-1">
             <button
               onClick={() => setFilterTab('all')}
-              className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
                 filterTab === 'all'
-                  ? 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/30'
-                  : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]'
+                  ? 'bg-[#38bdf8]/20 text-[#7dd3fc] border border-[#38bdf8]/50 shadow-[0_0_10px_rgba(56,189,248,0.25)]'
+                  : 'bg-[#0b1d42]/70 text-[#93c5fd]/75 hover:text-white border border-transparent'
               }`}
             >
               Todos
             </button>
             <button
               onClick={() => setFilterTab('unread')}
-              className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
                 filterTab === 'unread'
-                  ? 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/30'
-                  : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]'
+                  ? 'bg-[#fbbf24]/20 text-[#fbbf24] border border-[#fbbf24]/50 shadow-[0_0_10px_rgba(250,204,21,0.25)]'
+                  : 'bg-[#0b1d42]/70 text-[#93c5fd]/75 hover:text-white border border-transparent'
               }`}
             >
               No leídos
             </button>
             <button
               onClick={() => setFilterTab('groups')}
-              className={`px-3 py-1 text-xs font-medium rounded-full transition-colors ${
+              className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
                 filterTab === 'groups'
-                  ? 'bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/30'
-                  : 'bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]'
+                  ? 'bg-[#00e676]/20 text-[#00e676] border border-[#00e676]/50 shadow-[0_0_10px_rgba(0,230,118,0.25)]'
+                  : 'bg-[#0b1d42]/70 text-[#93c5fd]/75 hover:text-white border border-transparent'
               }`}
             >
               Grupos
@@ -286,45 +308,47 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
         </div>
 
         {/* Stories preview banner */}
-        <div className="px-3 py-2 bg-[#182229] border-b border-[#222e35] flex items-center justify-between text-xs">
-          <span className="text-[#8696a0]">Estados recientes ({stories.length})</span>
+        <div className="relative z-10 px-3 py-2 bg-[#071530]/75 backdrop-blur-md border-b border-[#38bdf8]/20 flex items-center justify-between text-xs">
+          <span className="text-[#93c5fd]">Estados recientes ({stories.length})</span>
           <button
             onClick={() => {
               setSelectedStoryIndex(0);
               setShowStatusModal(true);
             }}
-            className="text-[#00a884] hover:underline font-medium"
+            className="text-[#fbbf24] hover:underline font-medium drop-shadow-[0_0_6px_rgba(250,204,21,0.5)]"
           >
             Ver todos
           </button>
         </div>
 
         {/* Contacts list */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#222e35]/40">
+        <div className="relative z-10 flex-1 overflow-y-auto divide-y divide-[#38bdf8]/15">
           {filteredContacts.map((contact) => {
             const isSelected = contact.id === selectedContactId;
             return (
               <div
                 key={contact.id}
                 onClick={() => setSelectedContactId(contact.id)}
-                className={`flex items-center gap-3 px-3 py-3 cursor-pointer transition-colors ${
-                  isSelected ? 'bg-[#2a3942]' : 'hover:bg-[#202c33]'
+                className={`flex items-center gap-3 px-3 py-3 cursor-pointer transition-all backdrop-blur-[2px] ${
+                  isSelected
+                    ? 'bg-[#0c234d]/80 border-l-2 border-[#fbbf24] shadow-[inset_0_0_18px_rgba(56,189,248,0.2)]'
+                    : 'bg-[#040d21]/45 hover:bg-[#091c40]/75'
                 }`}
               >
                 {/* Avatar with potential story ring */}
                 <div className="relative shrink-0">
                   {contact.id === 'eta-ai' ? (
-                    <div className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#00ff66] via-[#39ff14] to-[#00ffcc] animate-pulse">
-                      <div className="w-full h-full rounded-full overflow-hidden bg-[#031107] flex items-center justify-center p-1">
+                    <div className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-[#fbbf24] via-[#38bdf8] to-[#00e676] animate-pulse shadow-[0_0_10px_rgba(250,204,21,0.45)]">
+                      <div className="w-full h-full rounded-full overflow-hidden bg-[#040c1f] flex items-center justify-center p-1">
                         <img
                           src={contact.avatar}
                           alt={contact.name}
-                          className="w-full h-full object-contain filter drop-shadow-[0_0_4px_#00ff66]"
+                          className="w-full h-full object-contain filter drop-shadow-[0_0_4px_#fbbf24]"
                         />
                       </div>
                     </div>
                   ) : (
-                    <div className="w-12 h-12 rounded-full overflow-hidden bg-[#202c33] border border-[#374248]">
+                    <div className="w-12 h-12 rounded-full overflow-hidden bg-[#071530] border border-[#38bdf8]/40 shadow-[0_0_8px_rgba(56,189,248,0.18)]">
                       <img
                         src={contact.avatar}
                         alt={contact.name}
@@ -336,8 +360,10 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                   {contact.status === 'online' && (
                     <span
                       className={`absolute bottom-0 right-0 w-3 h-3 ${
-                        contact.id === 'eta-ai' ? 'bg-[#39ff14]' : 'bg-[#00a884]'
-                      } border-2 border-[#111b21] rounded-full`}
+                        contact.id === 'eta-ai'
+                          ? 'bg-[#fbbf24] shadow-[0_0_6px_#fbbf24]'
+                          : 'bg-[#00e676] shadow-[0_0_6px_#00e676]'
+                      } border-2 border-[#040c1f] rounded-full`}
                     />
                   )}
                 </div>
@@ -345,20 +371,20 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                 {/* Contact info & snippet */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-sm font-medium text-[#e9edef] truncate">{contact.name}</span>
-                    <span className="text-[11px] text-[#8696a0] shrink-0 font-mono">
+                    <span className="text-sm font-medium text-white truncate">{contact.name}</span>
+                    <span className="text-[11px] text-[#7dd3fc]/80 shrink-0 font-mono">
                       {contact.lastMessage.timestamp}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-1">
-                    <div className="flex items-center gap-1 text-xs text-[#8696a0] truncate">
+                    <div className="flex items-center gap-1 text-xs text-[#bae6fd]/75 truncate">
                       {contact.lastMessage.isOutgoing && (
-                        <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb] shrink-0" />
+                        <CheckCheck className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
                       )}
                       <span className="truncate">{contact.lastMessage.text}</span>
                     </div>
                     {contact.unreadCount ? (
-                      <span className="shrink-0 bg-[#00a884] text-[#111b21] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                      <span className="shrink-0 bg-[#fbbf24] text-[#040c1f] text-[10px] font-bold px-1.5 py-0.2 rounded-full shadow-[0_0_8px_rgba(250,204,21,0.6)]">
                         {contact.unreadCount}
                       </span>
                     ) : null}
@@ -679,6 +705,18 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
               </div>
             )}
 
+            {/* 4 3D Voice Buttons when chatting with AI */}
+            {selectedContact.id === 'eta-ai' && (
+              <div className="px-3 pt-2 pb-1 bg-[#0b141a] border-t border-[#222e35] shrink-0">
+                <VoiceLiveAIButtons
+                  compact={true}
+                  onSendVoicePrompt={(spokenText) => {
+                    onSendMessage(selectedContact.id, spokenText);
+                  }}
+                />
+              </div>
+            )}
+
             {/* Bottom Message Input Bar */}
             <form
               onSubmit={handleSend}
@@ -738,14 +776,30 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
             </form>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#8696a0]">
-            <div className="w-16 h-16 rounded-full bg-[#202c33] flex items-center justify-center text-[#00a884] mb-4">
-              <MessageSquarePlus className="w-8 h-8" />
+          <div className="relative flex-1 flex flex-col items-center justify-center p-8 text-center text-[#bae6fd] bg-[#040c1f] overflow-hidden">
+            <img
+              src="/assets/aistudio/Screenshot_2026-12-13-04-35-08-69_40deb401b9ffe8e1df2f1cc5ba480b12_4958fa2c.jpg"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-center opacity-35 saturate-150"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#040c1f]/75 via-[#071636]/65 to-[#030917]/90" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(250,204,21,0.25),transparent_55%)]" />
+            <div className="relative z-10 flex flex-col items-center p-6 rounded-2xl bg-[#06122b]/75 backdrop-blur-md border border-[#38bdf8]/40 shadow-[0_0_32px_rgba(56,189,248,0.25)] max-w-sm">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#fbbf24] shadow-[0_0_24px_rgba(250,204,21,0.5)] mb-4">
+                <img
+                  src="/assets/aistudio/Screenshot_2026-12-13-04-35-08-69_40deb401b9ffe8e1df2f1cc5ba480b12_4958fa2c.jpg"
+                  alt="WWSMobile SX"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <h3 className="text-lg font-bold text-white drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]">
+                WWSMobile SX Web
+              </h3>
+              <p className="text-xs text-[#bae6fd]/85 mt-1.5 leading-relaxed">
+                Envía y recibe mensajes con estilo neón azul y dorado, sin necesidad de mantener el teléfono conectado.
+              </p>
             </div>
-            <h3 className="text-lg font-semibold text-[#e9edef]">WWSMobile SX Web</h3>
-            <p className="text-xs max-w-sm mt-1">
-              Envía y recibe mensajes sin necesidad de mantener el teléfono conectado.
-            </p>
           </div>
         )}
       </main>
@@ -781,6 +835,39 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
             text
           )}`;
           onSwitchToIntentStudio(generatedUrl);
+        }}
+      />
+
+      <AddAccountUserModal
+        isOpen={showAddUserModal}
+        onClose={() => setShowAddUserModal(false)}
+        onSelectUser={(acc) => {
+          const existing = contacts.find(
+            (c) =>
+              c.phone.toLowerCase() === acc.fullHandle.toLowerCase() ||
+              c.id === `wsx-${acc.username}`
+          );
+          if (existing) {
+            setSelectedContactId(existing.id);
+            return;
+          }
+          const newContact: Contact = {
+            id: `wsx-${acc.username}`,
+            name: `${acc.displayName} (${acc.fullHandle})`,
+            phone: acc.fullHandle,
+            avatar: acc.avatar,
+            status: 'online',
+            about: `Cuenta WWSMobile SX: ${acc.fullHandle}`,
+            unreadCount: 0,
+            lastMessage: {
+              text: `Conectado con ${acc.fullHandle}`,
+              timestamp: 'Ahora',
+              isOutgoing: true,
+              status: 'read',
+            },
+          };
+          onAddContact(newContact);
+          setSelectedContactId(newContact.id);
         }}
       />
 

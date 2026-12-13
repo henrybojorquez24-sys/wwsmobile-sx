@@ -50,3 +50,246 @@ body,
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(134, 150, 160, 0.45);
 }
+
+/* ============================================================================
+   4 Tipos de Botones 3D para hablar con la IA
+   ============================================================================ */
+@keyframes pulse-ondas-3d {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes live-dot-blink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+}
+
+/* 1. Botón Flotante 3D con ondas */
+.boton-flotante {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: radial-gradient(circle at 30% 25%, #38bdf8 0%, #0284c7 48%, #071636 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 7px 0 #04122e,
+    0 12px 22px rgba(2, 132, 199, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.boton-flotante:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.boton-flotante:active,
+.boton-flotante.is-active {
+  transform: translateY(4px);
+  box-shadow:
+    0 3px 0 #04122e,
+    0 6px 18px rgba(57, 255, 20, 0.6),
+    inset 0 2px 6px rgba(255, 255, 255, 0.35);
+}
+
+.boton-flotante.is-active {
+  background: radial-gradient(circle at 30% 25%, #39ff14 0%, #00a884 52%, #032214 100%);
+  border-color: #39ff14;
+}
+
+.boton-flotante .icono-microfono {
+  position: relative;
+  z-index: 2;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+.boton-flotante .ondas {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid rgba(56, 189, 248, 0.65);
+  pointer-events: none;
+  animation: pulse-ondas-3d 2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.boton-flotante.is-active .ondas {
+  border-color: rgba(57, 255, 20, 0.9);
+  animation-duration: 1.15s;
+}
+
+/* 2. Botón Neón 3D */
+.boton-neon {
+  position: relative;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid #39ff14;
+  background: linear-gradient(180deg, #0b3b1f 0%, #041e10 100%);
+  color: #39ff14;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 0 #021208,
+    0 0 18px rgba(57, 255, 20, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.85);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.boton-neon:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #021208,
+    0 0 26px rgba(57, 255, 20, 0.72),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+.boton-neon:active,
+.boton-neon.is-active {
+  transform: translateY(4px);
+  background: linear-gradient(180deg, #39ff14 0%, #00c853 100%);
+  color: #020b05;
+  text-shadow: none;
+  box-shadow:
+    0 2px 0 #021208,
+    0 0 28px rgba(57, 255, 20, 0.9);
+}
+
+/* 3. Botón Live 3D */
+.boton-live {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 0 #280404,
+    0 8px 18px rgba(239, 68, 68, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.boton-live:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #280404,
+    0 12px 24px rgba(239, 68, 68, 0.55),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+.boton-live:active,
+.boton-live.is-active {
+  transform: translateY(4px);
+  background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+  box-shadow:
+    0 2px 0 #280404,
+    0 0 24px rgba(239, 68, 68, 0.85),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+.boton-live .punto {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #ff4d4f;
+  box-shadow: 0 0 10px #ff4d4f;
+  animation: live-dot-blink 1s ease-in-out infinite;
+}
+
+.boton-live.is-active .punto {
+  background: #ffffff;
+  box-shadow: 0 0 10px #ffffff;
+}
+
+.boton-live time {
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fecaca;
+  font-size: 11px;
+}
+
+/* 4. Botón 3D Consola Dorado & Azul Neón */
+.boton-ia-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(250, 204, 21, 0.75);
+  background: linear-gradient(180deg, #1d4ed8 0%, #0b2259 65%, #061333 100%);
+  color: #fef08a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  white-space: nowrap;
+  transform: perspective(500px) rotateX(8deg);
+  box-shadow:
+    0 7px 0 #040c24,
+    0 12px 24px rgba(56, 189, 248, 0.35),
+    inset 0 1px 2px rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.boton-ia-3d:hover {
+  transform: perspective(500px) rotateX(4deg) translateY(-2px);
+  box-shadow:
+    0 9px 0 #040c24,
+    0 14px 28px rgba(250, 204, 21, 0.4),
+    inset 0 1px 3px rgba(255, 255, 255, 0.45);
+}
+
+.boton-ia-3d:active,
+.boton-ia-3d.is-active {
+  transform: perspective(500px) rotateX(0deg) translateY(4px);
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #040c1f;
+  border-color: #fef08a;
+  box-shadow:
+    0 2px 0 #78350f,
+    0 0 26px rgba(250, 204, 21, 0.85);
+}
+

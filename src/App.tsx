@@ -18,14 +18,19 @@ import {
   Link2,
   UserCheck,
   RotateCcw,
+  Radio as RadioIcon,
+  ChevronRight,
 } from 'lucide-react';
 import { WhatsAppClient } from './components/whatsapp/WhatsAppClient';
 import { ChromiumCodeSearch } from './components/chromium/ChromiumCodeSearch';
 import { IntentStudio } from './components/intent/IntentStudio';
 import { EtaAIEngine } from './components/eta/EtaAIEngine';
 import { SkanerStudio } from './components/sscaner/SkanerStudio';
+import { PhoneAccountRegistration } from './components/settings/PhoneAccountRegistration';
+import { PublicStatusModal } from './components/settings/PublicStatusModal';
+import { StatusViewerModal } from './components/whatsapp/StatusViewerModal';
 import { INITIAL_CONTACTS, INITIAL_MESSAGES, STATUS_STORIES } from './data/mockData';
-import { Contact, Message } from './types';
+import { Contact, Message, StatusStory } from './types';
 import { abrirWhatsApp } from './utils/whatsapp';
 
 const DEFAULT_AVATAR = '/src/assets/images/avatar_sofia_1794140295693.jpg';
@@ -35,12 +40,15 @@ interface UserProfileState {
   name: string;
   email: string;
   avatar: string;
+  wsxHandle?: string;
+  phone?: string;
 }
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<'whatsapp' | 'eta' | 'chromium' | 'intent' | 'sscaner'>('whatsapp');
   const [contacts, setContacts] = useState<Contact[]>(INITIAL_CONTACTS);
   const [messages, setMessages] = useState<Record<string, Message[]>>(INITIAL_MESSAGES);
+  const [stories, setStories] = useState<StatusStory[]>(STATUS_STORIES);
   const [isDarkMode, setIsDarkMode] = useState(true);
   const [highlightMatchIndex, setHighlightMatchIndex] = useState(0);
   const [intentPrefillUrl, setIntentPrefillUrl] = useState<string>('');
@@ -48,6 +56,8 @@ export default function App() {
   // Profile, Navigation Box & Settings Modal state
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [publicStatusOpen, setPublicStatusOpen] = useState(false);
+  const [publicStoryViewerIndex, setPublicStoryViewerIndex] = useState<number | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const galleryInputRef = useRef<HTMLInputElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -61,6 +71,8 @@ export default function App() {
           name: parsed.name || 'Henry Bojorquez',
           email: parsed.email || 'henrybojorquez24@gmail.com',
           avatar: parsed.avatar || DEFAULT_AVATAR,
+          wsxHandle: parsed.wsxHandle || undefined,
+          phone: parsed.phone || undefined,
         };
       }
     } catch {
@@ -114,6 +126,20 @@ export default function App() {
       // ignore quota errors
     }
   }, [userProfile]);
+
+  // Load persisted public statuses
+  useEffect(() => {
+    fetch('/api/public-statuses')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.statuses) && data.statuses.length > 0) {
+          setStories([...data.statuses, ...STATUS_STORIES]);
+        }
+      })
+      .catch(() => {
+        // ignore fetch errors
+      });
+  }, []);
 
   // Close profile menu when clicking outside
   useEffect(() => {
@@ -305,7 +331,7 @@ export default function App() {
       />
 
       {/* Top Bar: Left (Atrás -> wwsmobile.ai.studio + Profile Circle + Brand) | Right (Theme + Motor) */}
-      <header className="min-h-14 w-full max-w-full min-w-0 px-3 sm:px-5 py-2 bg-[#202c33] dark:bg-[#111b21] border-b border-[#2a3942] dark:border-[#222e35] flex items-center justify-between gap-2 shrink-0 z-40 select-none relative">
+      <header className="min-h-14 w-full max-w-full min-w-0 px-3 sm:px-5 py-2 bg-[#050f26] dark:bg-[#050f26] border-b border-[#38bdf8]/30 shadow-[0_2px_20px_rgba(56,189,248,0.18)] flex items-center justify-between gap-2 shrink-0 z-40 select-none relative">
         {/* Top-Left Zone: Atrás button + Profile Circle + Brand */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 relative" ref={profileMenuRef}>
           {/* Atrás button -> https://wwsmobile.ai.studio/ */}
@@ -313,10 +339,10 @@ export default function App() {
             href="https://wwsmobile.ai.studio/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#111b21]/80 hover:bg-[#2a3942] text-[#e9edef] border border-[#374248] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0b1d42]/90 hover:bg-[#132c5e] text-[#e0f2fe] border border-[#38bdf8]/40 shadow-[0_0_10px_rgba(56,189,248,0.2)] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
             title="Atrás · Volver a https://wwsmobile.ai.studio/"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#39ff14]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#fbbf24]" />
             <span>Atrás</span>
           </a>
 
@@ -324,13 +350,13 @@ export default function App() {
           <button
             type="button"
             onClick={() => setProfileMenuOpen((prev) => !prev)}
-            className={`relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-[#00a884] via-[#39ff14] to-[#00ffcc] shrink-0 transition-transform active:scale-95 cursor-pointer ${
-              profileMenuOpen ? 'ring-2 ring-[#39ff14] shadow-[0_0_12px_#39ff14]' : 'hover:scale-105'
+            className={`relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-[#fbbf24] via-[#38bdf8] to-[#00e676] shrink-0 transition-transform active:scale-95 cursor-pointer shadow-[0_0_12px_rgba(250,204,21,0.45)] ${
+              profileMenuOpen ? 'ring-2 ring-[#fbbf24] shadow-[0_0_16px_#fbbf24]' : 'hover:scale-105'
             }`}
             title="Perfil y Menú WWSMobile SX"
             aria-label="Abrir menú de perfil WWSMobile SX"
           >
-            <div className="w-full h-full rounded-full overflow-hidden bg-[#111b21]">
+            <div className="w-full h-full rounded-full overflow-hidden bg-[#040c1f]">
               <img
                 src={userProfile.avatar}
                 alt={userProfile.name}
@@ -338,11 +364,11 @@ export default function App() {
                 className="w-full h-full object-cover"
               />
             </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#39ff14] border-2 border-[#111b21] rounded-full" />
+            <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#00e676] border-2 border-[#050f26] rounded-full shadow-[0_0_6px_#00e676]" />
           </button>
 
           {/* Brand wordmark */}
-          <span className="text-sm sm:text-base font-bold tracking-tight text-[#39ff14] whitespace-nowrap font-mono truncate">
+          <span className="text-sm sm:text-base font-bold tracking-tight text-[#fbbf24] drop-shadow-[0_0_8px_rgba(250,204,21,0.5)] whitespace-nowrap font-mono truncate">
             WWSMobile SX
           </span>
 
@@ -373,7 +399,14 @@ export default function App() {
 
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-bold text-white truncate">{userProfile.name}</div>
-                    <div className="text-[11px] text-[#8696a0] truncate font-mono">{userProfile.email}</div>
+                    <div className="text-[11px] text-[#8696a0] truncate font-mono">
+                      {userProfile.wsxHandle || userProfile.email}
+                    </div>
+                    {userProfile.wsxHandle && (
+                      <div className="text-[10px] text-[#39ff14] truncate font-mono">
+                        {userProfile.email}
+                      </div>
+                    )}
                     <button
                       type="button"
                       onClick={() => galleryInputRef.current?.click()}
@@ -392,7 +425,7 @@ export default function App() {
                     <span className="truncate">Cuenta vinculada a wwsmobile.ai.studio</span>
                   </div>
                   <div className="truncate text-[#8696a0]/80">
-                    Registro: msncorreodigital.ai.studio · sistemobile.ai.studio
+                    Registro: msn-digital.ai.studio · sistemobile.ai.studio
                   </div>
                 </div>
               </div>
@@ -541,7 +574,7 @@ export default function App() {
           {currentTab === 'eta' ? (
             <button
               onClick={() => setCurrentTab('whatsapp')}
-              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#111b21] bg-[#00a884] hover:bg-[#00a884]/90 rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-xs flex items-center gap-1.5"
+              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#040c1f] bg-[#38bdf8] hover:bg-[#38bdf8]/90 rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-[0_0_14px_rgba(56,189,248,0.45)] flex items-center gap-1.5"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Abrir WWSMobile SX</span>
@@ -549,7 +582,7 @@ export default function App() {
           ) : (
             <button
               onClick={() => setCurrentTab('eta')}
-              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#020b05] bg-[#39ff14] hover:bg-[#39ff14]/90 rounded-lg transition-all whitespace-nowrap shrink-0 shadow-lg shadow-[#00ff66]/20 flex items-center gap-1.5 font-mono"
+              className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#040c1f] bg-gradient-to-r from-[#fbbf24] to-[#facc15] hover:brightness-110 rounded-lg transition-all whitespace-nowrap shrink-0 shadow-[0_0_16px_rgba(250,204,21,0.5)] flex items-center gap-1.5 font-mono"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Motor WWSMobile SX</span>
@@ -564,7 +597,7 @@ export default function App() {
           <WhatsAppClient
             contacts={contacts}
             messages={messages}
-            stories={STATUS_STORIES}
+            stories={stories}
             userAvatar={userProfile.avatar}
             userName={userProfile.name}
             onSendMessage={handleSendMessage}
@@ -702,7 +735,7 @@ export default function App() {
                   <span>Cuenta principal vinculada</span>
                 </div>
                 <p className="text-[11px] text-[#8696a0] leading-relaxed">
-                  Misma cuenta registrada en <span className="text-[#e9edef] font-mono">msncorreodigital.ai.studio</span> y conectada con <span className="text-[#e9edef] font-mono">sistemobile.ai.studio</span> para acceder a <span className="text-[#e9edef] font-mono">wwsmobile.ai.studio</span>.
+                  Misma cuenta registrada en <a href="https://msn-digital.ai.studio/" target="_blank" rel="noopener noreferrer" className="text-[#e9edef] underline hover:text-[#39ff14] font-mono">msn-digital.ai.studio</a> y conectada con <span className="text-[#e9edef] font-mono">sistemobile.ai.studio</span> para acceder a <span className="text-[#e9edef] font-mono">wwsmobile.ai.studio</span>.
                 </p>
 
                 <div>
@@ -724,6 +757,45 @@ export default function App() {
                     className="w-full bg-[#182229] border border-[#2a3942] rounded-lg px-3 py-2 text-xs font-mono text-[#e9edef] focus:outline-none focus:border-[#00a884]"
                   />
                 </div>
+              </div>
+
+              {/* Phone Number & _wsx@smobile.ai Registration */}
+              <PhoneAccountRegistration
+                currentHandle={userProfile.wsxHandle}
+                currentPhone={userProfile.phone}
+                userName={userProfile.name}
+                userAvatar={userProfile.avatar}
+                onAccountCreated={({ fullHandle, phone }) => {
+                  setUserProfile((prev) => ({
+                    ...prev,
+                    wsxHandle: fullHandle,
+                    phone,
+                  }));
+                }}
+              />
+
+              {/* Estado público WSX entry inside Ajustes */}
+              <div className="pt-3 border-t border-[#222e35]">
+                <button
+                  type="button"
+                  onClick={() => setPublicStatusOpen(true)}
+                  className="w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl bg-[#052413]/80 hover:bg-[#08381d] border border-[#39ff14]/45 transition-all cursor-pointer text-left shadow-[0_0_16px_rgba(57,255,20,0.12)]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-full bg-[#39ff14]/20 border border-[#39ff14]/60 flex items-center justify-center shrink-0">
+                      <RadioIcon className="w-4 h-4 text-[#39ff14]" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#39ff14] truncate">
+                        Estado público
+                      </div>
+                      <div className="text-[11px] text-[#d1fae5]/80 truncate">
+                        Sube foto de galería, efectos, texto, emojis y stickers
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#39ff14] shrink-0" />
+                </button>
               </div>
 
               {/* Published URL Route & Main Bridge */}
@@ -799,6 +871,28 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Estado Público Modal ("Estados público") */}
+      <PublicStatusModal
+        isOpen={publicStatusOpen}
+        onClose={() => setPublicStatusOpen(false)}
+        userName={userProfile.name}
+        userAvatar={userProfile.avatar}
+        accountHandle={userProfile.wsxHandle}
+        stories={stories}
+        onPublishPublicStatus={(newStory) => {
+          setStories((prev) => [newStory, ...prev]);
+        }}
+        onOpenStoryViewer={(idx) => setPublicStoryViewerIndex(idx)}
+      />
+
+      {/* Story viewer opened from Estado Público strip */}
+      <StatusViewerModal
+        isOpen={publicStoryViewerIndex !== null}
+        stories={stories}
+        initialIndex={publicStoryViewerIndex ?? 0}
+        onClose={() => setPublicStoryViewerIndex(null)}
+      />
     </div>
   );
 }
