@@ -27,6 +27,14 @@ import {
   RefreshCw,
   ArrowLeft,
   UserPlus,
+  Trash2,
+  AlertTriangle,
+  Volume2,
+  VolumeX,
+  Menu,
+  Settings,
+  Radio,
+  Cpu,
 } from 'lucide-react';
 import { Contact, Message, StatusStory } from '../../types';
 import { DirectChatModal } from './DirectChatModal';
@@ -36,6 +44,13 @@ import { CallModal } from './CallModal';
 import { MatrixBlueChatCanvas } from '../matrix/MatrixBlueChatCanvas';
 import { SafeMarkdown } from '../common/SafeMarkdown';
 import { VoiceLiveAIButtons } from '../eta/VoiceLiveAIButtons';
+import {
+  speakSpanish,
+  stopSpeaking,
+  RealtimeVoiceSession,
+  isSpeechRecognitionAvailable,
+  isMicrophoneAvailable,
+} from '../../utils/speechVoiceService';
 
 interface WhatsAppClientProps {
   contacts: Contact[];
@@ -43,11 +58,18 @@ interface WhatsAppClientProps {
   stories: StatusStory[];
   userAvatar?: string;
   userName?: string;
-  onSendMessage: (contactId: string, text: string) => void;
+  onSendMessage: (
+    contactId: string,
+    text: string,
+    isVoicePrompt?: boolean,
+    voiceDuration?: string
+  ) => void;
   onAddContact: (contact: Contact) => void;
   onSwitchToCodeSearch: (highlightMatchIndex?: number) => void;
   onSwitchToIntentStudio: (prefillUrl?: string) => void;
   onOpenEtaAIEngine?: () => void;
+  onOpenSettings?: () => void;
+  onOpenSkaner?: () => void;
 }
 
 export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
@@ -55,12 +77,14 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
   messages,
   stories,
   userAvatar = '/src/assets/images/avatar_sofia_1794140295693.jpg',
-  userName = 'WWSMobile SX',
+  userName = 'wwsmobile sxcaner',
   onSendMessage,
   onAddContact,
   onSwitchToCodeSearch,
   onSwitchToIntentStudio,
   onOpenEtaAIEngine,
+  onOpenSettings,
+  onOpenSkaner,
 }) => {
   const [selectedContactId, setSelectedContactId] = useState<string | null>(() =>
     typeof window !== 'undefined' && window.innerWidth < 1024 ? null : contacts[0]?.id || 'sofia'
@@ -82,6 +106,16 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
   const [voiceProgress, setVoiceProgress] = useState(0);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [useMatrixWallpaper, setUseMatrixWallpaper] = useState(false);
+  const [sidebarMenuOpen, setSidebarMenuOpen] = useState(false);
+  const sidebarMenuRef = useRef<HTMLDivElement>(null);
+
+  // Real voice recording state for "Mensaje de voz"
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
+  const [recordingElapsed, setRecordingElapsed] = useState(0);
+  const [recordingTranscript, setRecordingTranscript] = useState('');
+  const [recordingVolume, setRecordingVolume] = useState(0);
+  const [voiceErrorNotice, setVoiceErrorNotice] = useState<string | null>(null);
+  const recordingSessionRef = useRef<RealtimeVoiceSession | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -95,20 +129,154 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [currentMessages, selectedContactId]);
 
-  // Voice note simulation timer
+  // Voice note timer (only runs when active)
   useEffect(() => {
-    if (!playingVoiceId) return;
-    const interval = setInterval(() => {
-      setVoiceProgress((prev) => {
-        if (prev >= 100) {
-          setPlayingVoiceId(null);
-          return 0;
-        }
-        return prev + 5;
-      });
-    }, 200);
-    return () => clearInterval(interval);
-  }, [playingVoiceId]);
+    if (!isRecordingVoice) {
+      setRecordingElapsed(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setRecordingElapsed((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isRecordingVoice]);
+
+  useEffect(() => {
+    return () => {
+      recordingSessionRef.current?.stop();
+      stopSpeaking();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (sidebarMenuRef.current && !sidebarMenuRef.current.contains(e.target as Node)) {
+        setSidebarMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [sidebarMenuOpen]);
+
+  const formatVoiceSecs = (totalSecs: number) => {
+    const mins = Math.floor(totalSecs / 60)
+      .toString()
+      .padStart(2, '0');
+    const secs = (totalSecs % 60).toString().padStart(2, '0');
+    return `${mins}:${secs}`;
+  };
+
+  const handleStartVoiceRecording = async () => {
+    setVoiceErrorNotice(null);
+    setRecordingTranscript('');
+    setRecordingElapsed(0);
+    setRecordingVolume(0);
+    stopSpeaking();
+
+    if (!isSpeechRecognitionAvailable()) {
+      setIsRecordingVoice(false);
+      setVoiceErrorNotice(
+        'El reconocimiento de voz no está disponible en este navegador. Escribe directamente o selecciona una sugerencia para escuchar la IA.'
+      );
+      return;
+    }
+
+    if (!isMicrophoneAvailable()) {
+      setIsRecordingVoice(false);
+      setVoiceErrorNotice(
+        'El micrófono no está accesible en este dispositivo o entorno. Utiliza el teclado o pulsa una sugerencia para escuchar la IA.'
+      );
+      return;
+    }
+
+    if (!recordingSessionRef.current) {
+      recordingSessionRef.current = new RealtimeVoiceSession();
+    }
+
+    const session = recordingSessionRef.current;
+    const started = await session.start({
+      onStart: () => {
+        setIsRecordingVoice(true);
+        setVoiceErrorNotice(null);
+      },
+      onResult: (text) => {
+        setRecordingTranscript(text);
+      },
+      onVolumeChange: (vol) => {
+        setRecordingVolume(vol);
+      },
+      onError: (_errType, msg) => {
+        setIsRecordingVoice(false);
+        setVoiceErrorNotice(msg);
+      },
+      onEnd: () => {
+        setIsRecordingVoice(false);
+      },
+    });
+
+    if (!started) {
+      setIsRecordingVoice(false);
+    }
+  };
+
+  const handleCancelVoiceRecording = () => {
+    recordingSessionRef.current?.stop();
+    setIsRecordingVoice(false);
+    setRecordingElapsed(0);
+    setRecordingTranscript('');
+    setRecordingVolume(0);
+  };
+
+  const handleFinishAndSendVoice = () => {
+    const session = recordingSessionRef.current;
+    const finalTxt = session?.transcript || recordingTranscript;
+    session?.stop();
+    setIsRecordingVoice(false);
+
+    if (!selectedContactId) return;
+
+    const dur = formatVoiceSecs(recordingElapsed);
+    if (selectedContactId === 'eta-ai') {
+      const promptToSend = finalTxt.trim() || 'Hola Gameta/GIA, ¿cómo funciona SistemobileRouter en Sistemobile DC?';
+      onSendMessage(selectedContactId, promptToSend, true);
+    } else {
+      const msgText = finalTxt.trim()
+        ? `🎤 Mensaje de voz (${dur}): ${finalTxt.trim()}`
+        : `🎤 Mensaje de voz (${dur})`;
+      onSendMessage(selectedContactId, msgText, false, dur);
+    }
+
+    setRecordingTranscript('');
+    setRecordingElapsed(0);
+  };
+
+  const handlePlayVoiceNote = (id: string, text: string) => {
+    if (playingVoiceId === id) {
+      stopSpeaking();
+      setPlayingVoiceId(null);
+      setVoiceProgress(0);
+      return;
+    }
+
+    setPlayingVoiceId(id);
+    setVoiceProgress(15);
+
+    const spokenText = text.replace(/^🎤 Mensaje de voz \([^)]+\):?\s*/i, '');
+    speakSpanish(spokenText || text, {
+      onStart: () => {
+        setVoiceProgress(25);
+      },
+      onEnd: () => {
+        setPlayingVoiceId(null);
+        setVoiceProgress(100);
+      },
+      onError: () => {
+        setPlayingVoiceId(null);
+        setVoiceProgress(0);
+      },
+    });
+  };
 
   // Handle send message
   const handleSend = (e?: React.FormEvent) => {
@@ -180,50 +348,116 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1 text-[#bae6fd] shrink-0">
-            <button
-              onClick={onOpenEtaAIEngine}
-              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#fbbf24] hover:text-white transition-colors relative"
-              title="Abrir Motor WWSMobile SX"
-            >
-              <Sparkles className="w-5 h-5 animate-pulse drop-shadow-[0_0_8px_rgba(250,204,21,0.8)]" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-[#fbbf24] rounded-full shadow-[0_0_6px_#fbbf24]" />
-            </button>
+          <div className="flex items-center gap-1 text-[#bae6fd] shrink-0 relative" ref={sidebarMenuRef}>
             <button
               onClick={() => setShowAddUserModal(true)}
               className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#38bdf8] hover:text-white transition-colors"
               title="Agregar usuario por cuenta (_wsx@smobile.ai)"
+              aria-label="Agregar usuario wwsmobile sxcaner"
             >
               <UserPlus className="w-5 h-5 drop-shadow-[0_0_6px_rgba(56,189,248,0.65)]" />
             </button>
             <button
               onClick={() => setShowDirectModal(true)}
               className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#00e676] hover:text-white transition-colors"
-              title="Click to Chat (wa.me)"
+              title="Enlace directo (wa.me)"
+              aria-label="Enlace directo wwsmobile sxcaner"
             >
               <MessageSquarePlus className="w-5 h-5" />
             </button>
             <button
-              onClick={() => {
-                setSelectedStoryIndex(0);
-                setShowStatusModal(true);
-              }}
-              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#bae6fd] hover:text-white transition-colors"
-              title="Ver Estados"
+              type="button"
+              onClick={() => setSidebarMenuOpen((prev) => !prev)}
+              className={`p-2 rounded-full transition-colors cursor-pointer ${
+                sidebarMenuOpen
+                  ? 'bg-[#38bdf8]/25 text-[#fbbf24]'
+                  : 'hover:bg-[#38bdf8]/15 text-[#bae6fd] hover:text-white'
+              }`}
+              title="Más opciones y herramientas"
+              aria-label="Abrir menú secundario"
             >
-              <Users className="w-5 h-5" />
+              <Menu className="w-5 h-5" />
             </button>
-            <button
-              onClick={() => onSwitchToCodeSearch(0)}
-              className="p-2 rounded-full hover:bg-[#38bdf8]/15 text-[#bae6fd] hover:text-white transition-colors"
-              title="Abrir Chromium IntentHandler.java"
-            >
-              <Code2 className="w-5 h-5" />
-            </button>
+
+            {sidebarMenuOpen && (
+              <div className="absolute right-0 top-12 w-60 bg-[#0b1833] border border-[#38bdf8]/40 rounded-xl shadow-2xl p-1.5 z-50 space-y-1 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarMenuOpen(false);
+                    onOpenEtaAIEngine?.();
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#fbbf24] hover:bg-[#132952] transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>Gameta/GIA · Minomus✹</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarMenuOpen(false);
+                    setSelectedStoryIndex(0);
+                    setShowStatusModal(true);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#bae6fd] hover:bg-[#132952] transition-colors cursor-pointer"
+                >
+                  <Users className="w-4 h-4 shrink-0" />
+                  <span>Ver Estados recientes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarMenuOpen(false);
+                    onSwitchToCodeSearch(0);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#bae6fd] hover:bg-[#132952] transition-colors cursor-pointer"
+                >
+                  <Code2 className="w-4 h-4 shrink-0" />
+                  <span>Buscador de Código Sistemobile</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSidebarMenuOpen(false);
+                    onSwitchToIntentStudio('');
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#bae6fd] hover:bg-[#132952] transition-colors cursor-pointer"
+                >
+                  <Cpu className="w-4 h-4 shrink-0" />
+                  <span>Motor de Rutas Sistemobile DC</span>
+                </button>
+                {onOpenSkaner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarMenuOpen(false);
+                      onOpenSkaner();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#ff8899] hover:bg-[#132952] transition-colors cursor-pointer"
+                  >
+                    <Radio className="w-4 h-4 text-[#ff1e38] shrink-0" />
+                    <span>SXcaner · Gadrael</span>
+                  </button>
+                )}
+                {onOpenSettings && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarMenuOpen(false);
+                      onOpenSettings();
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[#00e676] hover:bg-[#132952] border-t border-[#38bdf8]/20 mt-1 pt-2 transition-colors cursor-pointer"
+                  >
+                    <Settings className="w-4 h-4 shrink-0" />
+                    <span>Ajustes y Estado público</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Featured WWSMobile SX AI Banner */}
+        {/* Featured Gameta/GIA · Minomus✹ Banner */}
         <div
           onClick={() => setSelectedContactId('eta-ai')}
           className="relative z-10 mx-3 mt-2.5 mb-1 p-2.5 rounded-xl bg-gradient-to-r from-[#07193a]/90 via-[#0b2758]/85 to-[#07193a]/90 backdrop-blur-md border border-[#fbbf24]/50 flex items-center justify-between cursor-pointer hover:border-[#fbbf24] transition-all shadow-[0_0_18px_rgba(250,204,21,0.18)] group select-none"
@@ -231,16 +465,16 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="relative w-9 h-9 rounded-full p-[1.5px] bg-gradient-to-tr from-[#fbbf24] via-[#38bdf8] to-[#00e676] animate-pulse shrink-0 shadow-[0_0_10px_rgba(250,204,21,0.5)]">
               <img
-                src="/public/assets/aistudio/Meta_AI_sai_logo_transparent_20261106_022746_37f859d2.png"
-                alt="WWSMobile SX"
-                className="w-full h-full object-contain rounded-full bg-[#040c1f] p-0.5"
+                src="/assets/aistudio/Screenshot_2026-12-13-04-35-08-69_40deb401b9ffe8e1df2f1cc5ba480b12_4958fa2c.jpg"
+                alt="Gameta/GIA · Minomus✹"
+                className="w-full h-full object-cover rounded-full bg-[#040c1f]"
               />
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span className="text-[#fbbf24] drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]">WWSMobile SX</span>
+                <span className="text-[#fbbf24] drop-shadow-[0_0_6px_rgba(250,204,21,0.6)]">Gameta/GIA</span>
                 <span className="text-[9px] bg-[#38bdf8]/20 text-[#7dd3fc] px-1.5 py-0.2 rounded border border-[#38bdf8]/40 font-mono">
-                  WWSMobile SX AI
+                  Minomus✹
                 </span>
               </div>
               <p className="text-[10px] text-[#bae6fd]/85 truncate">
@@ -248,15 +482,9 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
               </p>
             </div>
           </div>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenEtaAIEngine?.();
-            }}
-            className="px-2 py-1 text-[10px] font-mono font-bold bg-[#fbbf24]/20 text-[#fbbf24] border border-[#fbbf24]/50 rounded hover:bg-[#fbbf24]/30 transition-colors shrink-0 shadow-[0_0_10px_rgba(250,204,21,0.2)]"
-          >
-            Matriz 3D
-          </button>
+          <span className="text-[10px] font-mono text-[#fbbf24] shrink-0 px-2 py-0.5 rounded bg-[#fbbf24]/15 border border-[#fbbf24]/40">
+            SXcaner
+          </span>
         </div>
 
         {/* Search bar & filter pills */}
@@ -442,7 +670,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                     <span className="truncate">{selectedContact.name}</span>
                     {selectedContact.id === 'eta-ai' && (
                       <span className="text-[10px] bg-[#00ff66] text-[#031107] px-1.5 py-0.2 rounded font-bold uppercase tracking-wider shrink-0">
-                        Meta AI
+                        Gameta/GIA
                       </span>
                     )}
                   </h2>
@@ -493,10 +721,10 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                     <button
                       onClick={onOpenEtaAIEngine}
                       className="px-2.5 py-1 text-xs font-mono bg-[#00a884] hover:bg-[#00a884]/90 text-[#111b21] font-bold rounded flex items-center gap-1 shadow-sm transition-colors border border-[#00ff66]/30 whitespace-nowrap"
-                      title="Abrir Pantalla Completa META ★ Cyberspace"
+                      title="Abrir Pantalla Completa Gameta/GIA · Minomus✹"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>3D Cyberspace</span>
+                      <span>Minomus✹</span>
                     </button>
                   </>
                 ) : (
@@ -515,14 +743,6 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                     >
                       <Phone className="w-5 h-5" />
                     </button>
-                    <button
-                      onClick={() => onSwitchToCodeSearch(0)}
-                      className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 text-xs bg-[#111b21] hover:bg-[#2a3942] text-[#00a884] rounded-lg border border-[#374248] transition-colors ml-2 whitespace-nowrap"
-                      title="Inspeccionar cómo Chromium procesa este chat"
-                    >
-                      <Code2 className="w-4 h-4" />
-                      <span>Chromium Intent</span>
-                    </button>
                   </>
                 )}
               </div>
@@ -538,7 +758,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                   <Shield className="w-4 h-4 shrink-0 text-[#ffd279]" />
                   <span>
                     {selectedContact.id === 'eta-ai'
-                      ? 'Los mensajes generados con META ★ utilizan IA privada cifrada en el ciberespacio.'
+                      ? 'Los mensajes generados con Gameta/GIA · Minomus✹ utilizan inteligencia privada cifrada en Sistemobile DC.'
                       : 'Los mensajes y las llamadas están cifrados de extremo a extremo.'}
                   </span>
                 </div>
@@ -566,7 +786,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                       <div className="my-1 min-w-0 max-w-full">
                         <div className="flex items-center justify-between gap-2 text-[11px] text-[#8696a0] pb-1 border-b border-white/10 mb-1.5">
                           <span className="font-mono text-[#00a884] truncate">
-                            Chromium: {msg.codeSnippet.language}
+                            Sistemobile DC: {msg.codeSnippet.language}
                           </span>
                           <button
                             onClick={() => handleCopyCode(msg.codeSnippet!.code)}
@@ -582,18 +802,18 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                       </div>
                     ) : null}
 
-                    {/* Image message type (generated by META ★ or user) */}
+                    {/* Image message type (generated by Gameta/GIA or user) */}
                     {msg.type === 'image' && msg.mediaUrl ? (
                       <div className="my-2 rounded-xl overflow-hidden border border-[#00ff66]/40 shadow-xl bg-black/40">
                         <img
                           src={msg.mediaUrl}
-                          alt="Generado por META ★"
+                          alt="Generado por Gameta/GIA · Minomus✹"
                           className="w-full max-h-72 object-cover"
                         />
                         <div className="p-2.5 bg-[#03150a] flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-t border-[#00ff66]/20">
                           <span className="text-[#39ff14] flex items-center gap-1.5 font-bold">
                             <Sparkles className="w-3.5 h-3.5" />
-                            <span>META ★ Imagine</span>
+                            <span>Gameta/GIA · Minomus✹</span>
                           </span>
                           <button
                             onClick={() => {
@@ -608,8 +828,65 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                       </div>
                     ) : null}
 
+                    {/* Voice note message type */}
+                    {(msg.type === 'voice' || msg.voiceDuration) && (
+                      <div className="my-1.5 p-2 rounded-xl bg-black/25 border border-white/10 min-w-[220px] max-w-full">
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handlePlayVoiceNote(msg.id, msg.text)}
+                            className="w-9 h-9 rounded-full bg-[#00a884] hover:bg-[#00a884]/90 text-white flex items-center justify-center shrink-0 shadow transition-transform active:scale-95 cursor-pointer"
+                            title="Reproducir nota de voz"
+                          >
+                            {playingVoiceId === msg.id ? (
+                              <Pause className="w-4 h-4 fill-current" />
+                            ) : (
+                              <Play className="w-4 h-4 fill-current ml-0.5" />
+                            )}
+                          </button>
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center gap-0.5 h-6">
+                              {[8, 14, 20, 12, 24, 16, 10, 22, 26, 14, 18, 12, 20, 10, 16].map((h, idx) => {
+                                const isPlayed = playingVoiceId === msg.id && (idx / 15) * 100 <= voiceProgress;
+                                return (
+                                  <span
+                                    key={idx}
+                                    style={{ height: `${h}px` }}
+                                    className={`w-1 rounded-full transition-colors ${
+                                      isPlayed ? 'bg-[#53bdeb]' : 'bg-[#8696a0]'
+                                    }`}
+                                  />
+                                );
+                              })}
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] text-[#8696a0] font-mono">
+                              <span>{msg.voiceDuration || '0:14'}</span>
+                              {playingVoiceId === msg.id && (
+                                <span className="text-[#53bdeb] animate-pulse">Reproduciendo...</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Standard text - safe lightweight Markdown rendering for META AI and chat messages */}
                     <SafeMarkdown text={msg.text} variant="whatsapp" className="text-[13px]" />
+
+                    {/* Voice listen button for AI responses */}
+                    {!msg.isOutgoing && selectedContact.id === 'eta-ai' && (
+                      <div className="mt-1 pt-1 border-t border-white/10 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => handlePlayVoiceNote(msg.id, msg.text)}
+                          className="inline-flex items-center gap-1 text-[10px] font-mono text-[#39ff14] hover:underline cursor-pointer"
+                          title="Escuchar respuesta por voz"
+                        >
+                          <Volume2 className="w-3 h-3" />
+                          <span>Escuchar respuesta</span>
+                        </button>
+                      </div>
+                    )}
 
                     {/* Meta info: time and status */}
                     <div className="flex items-center justify-end gap-1 mt-1 text-[10px] text-[#8696a0]">
@@ -650,7 +927,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
               <div className="absolute bottom-20 left-12 z-30 bg-[#202c33] rounded-2xl p-3 shadow-2xl border border-[#374248] flex flex-col gap-2">
                 <button
                   onClick={() => {
-                    setInputText('Compartiendo captura de pantalla de Chromium Code Search');
+                    setInputText('Compartiendo captura de pantalla de Buscador de Código Sistemobile');
                     setShowAttachMenu(false);
                   }}
                   className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a3942] text-xs text-[#e9edef] transition-colors"
@@ -662,7 +939,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                 </button>
                 <button
                   onClick={() => {
-                    setInputText('Archivo adjunto: IntentHandler.java (Chromium Android)');
+                    setInputText('Archivo adjunto: SistemobileRouter.java (Sistemobile DC)');
                     setShowAttachMenu(false);
                   }}
                   className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a3942] text-xs text-[#e9edef] transition-colors"
@@ -711,69 +988,162 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
                 <VoiceLiveAIButtons
                   compact={true}
                   onSendVoicePrompt={(spokenText) => {
-                    onSendMessage(selectedContact.id, spokenText);
+                    onSendMessage(selectedContact.id, spokenText, true);
                   }}
                 />
               </div>
             )}
 
-            {/* Bottom Message Input Bar */}
-            <form
-              onSubmit={handleSend}
-              className="h-16 px-3 sm:px-4 bg-[#202c33] flex items-center gap-2 border-t border-[#222e35] shrink-0 min-w-0"
-            >
-              <button
-                type="button"
-                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                className={`p-2 rounded-full hover:bg-[#374248] transition-colors shrink-0 ${
-                  showEmojiPicker ? 'text-[#00a884]' : 'text-[#8696a0]'
-                }`}
-                title="Emojis"
-              >
-                <Smile className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowAttachMenu(!showAttachMenu)}
-                className={`p-2 rounded-full hover:bg-[#374248] transition-colors shrink-0 ${
-                  showAttachMenu ? 'text-[#00a884]' : 'text-[#8696a0]'
-                }`}
-                title="Adjuntar"
-              >
-                <Paperclip className="w-5 h-5" />
-              </button>
-
-              <input
-                type="text"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                placeholder="Escribe un mensaje aquí..."
-                className="flex-1 min-w-0 bg-[#2a3942] border border-transparent focus:border-[#00a884]/40 rounded-lg px-4 py-2 text-sm text-[#e9edef] placeholder-[#8696a0] focus:outline-none"
-              />
-
-              {inputText.trim() ? (
-                <button
-                  type="submit"
-                  className="p-2.5 bg-[#00a884] hover:bg-[#00a884]/90 text-[#111b21] rounded-full transition-colors shadow-sm"
-                  title="Enviar"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
-              ) : (
+            {/* Error notice if microphone access is denied or not supported */}
+            {voiceErrorNotice && (
+              <div className="px-3 py-2 bg-[#2b0c10] border-t border-red-500/40 text-xs flex items-start justify-between gap-2 shrink-0">
+                <div className="flex items-start gap-2 text-red-200 min-w-0">
+                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white">Micrófono no disponible:</p>
+                    <p className="text-[11px] text-red-200/90">{voiceErrorNotice}</p>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVoiceErrorNotice(null);
+                          if (selectedContactId) {
+                            onSendMessage(selectedContactId, 'Hola Gameta/GIA, ¿cómo estás hoy?', true);
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded bg-[#111b21] hover:bg-[#202c33] text-[11px] font-mono text-[#39ff14] border border-[#39ff14]/30 cursor-pointer"
+                      >
+                        🎙️ Preguntar por voz: &ldquo;Hola Gameta/GIA&rdquo;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setVoiceErrorNotice(null);
+                          if (selectedContactId) {
+                            onSendMessage(selectedContactId, 'Explica cómo funciona SistemobileRouter en Sistemobile DC', true);
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded bg-[#111b21] hover:bg-[#202c33] text-[11px] font-mono text-[#38bdf8] border border-[#38bdf8]/30 cursor-pointer"
+                      >
+                        🎙️ Preguntar por voz: &ldquo;SistemobileRouter&rdquo;
+                      </button>
+                    </div>
+                  </div>
+                </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    // Send quick audio note simulation
-                    setInputText('🎤 Mensaje de voz (0:14) sobre Chromium IntentHandler');
-                  }}
-                  className="p-2.5 rounded-full hover:bg-[#374248] text-[#8696a0] hover:text-white transition-colors"
-                  title="Mensaje de voz"
+                  onClick={() => setVoiceErrorNotice(null)}
+                  className="text-red-400 hover:text-white text-xs shrink-0 p-1 cursor-pointer"
+                  title="Cerrar aviso"
                 >
-                  <Mic className="w-5 h-5" />
+                  ✕
                 </button>
-              )}
-            </form>
+              </div>
+            )}
+
+            {/* If currently recording voice, render the live voice recording bar */}
+            {isRecordingVoice ? (
+              <div className="h-16 px-3 sm:px-4 bg-[#182229] border-t border-[#39ff14]/50 flex items-center justify-between gap-3 shrink-0 min-w-0 shadow-[0_0_16px_rgba(57,255,20,0.15)]">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-8 h-8 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center shrink-0 animate-pulse">
+                    <Mic className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs font-mono font-bold text-[#39ff14] tabular-nums shrink-0">
+                    {formatVoiceSecs(recordingElapsed)}
+                  </span>
+                  {/* Dynamic waveform based on real mic volume */}
+                  <div className="hidden sm:flex items-center gap-0.5 h-5 px-1.5 bg-[#0b141a] rounded">
+                    {[8, 18, 30, 20, 10, 26, 14, 22].map((h, i) => {
+                      const scaledH = Math.max(4, Math.min(20, (h * (recordingVolume + 20)) / 60));
+                      return (
+                        <span
+                          key={i}
+                          style={{ height: `${scaledH}px` }}
+                          className="w-0.5 bg-[#39ff14] rounded-full transition-all duration-75"
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs font-mono text-white truncate flex-1 min-w-0">
+                    {recordingTranscript ? `"${recordingTranscript}"` : 'Escuchando en tiempo real en español (es-MX)...'}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCancelVoiceRecording}
+                    className="p-2 rounded-full hover:bg-[#202c33] text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                    title="Cancelar grabación"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleFinishAndSendVoice}
+                    className="p-2.5 bg-[#00a884] hover:bg-[#00a884]/90 text-[#111b21] rounded-full transition-colors shadow-sm cursor-pointer"
+                    title="Detener y enviar mensaje de voz"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Bottom Message Input Bar */
+              <form
+                onSubmit={handleSend}
+                className="h-16 px-3 sm:px-4 bg-[#202c33] flex items-center gap-2 border-t border-[#222e35] shrink-0 min-w-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                  className={`p-2 rounded-full hover:bg-[#374248] transition-colors shrink-0 ${
+                    showEmojiPicker ? 'text-[#00a884]' : 'text-[#8696a0]'
+                  }`}
+                  title="Emojis"
+                >
+                  <Smile className="w-5 h-5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAttachMenu(!showAttachMenu)}
+                  className={`p-2 rounded-full hover:bg-[#374248] transition-colors shrink-0 ${
+                    showAttachMenu ? 'text-[#00a884]' : 'text-[#8696a0]'
+                  }`}
+                  title="Adjuntar"
+                >
+                  <Paperclip className="w-5 h-5" />
+                </button>
+
+                <input
+                  type="text"
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="Escribe un mensaje aquí..."
+                  className="flex-1 min-w-0 bg-[#2a3942] border border-transparent focus:border-[#00a884]/40 rounded-lg px-4 py-2 text-sm text-[#e9edef] placeholder-[#8696a0] focus:outline-none"
+                />
+
+                {inputText.trim() ? (
+                  <button
+                    type="submit"
+                    className="p-2.5 bg-[#00a884] hover:bg-[#00a884]/90 text-[#111b21] rounded-full transition-colors shadow-sm cursor-pointer"
+                    title="Enviar"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleStartVoiceRecording}
+                    className="p-2.5 rounded-full hover:bg-[#374248] text-[#39ff14] hover:text-white transition-colors cursor-pointer"
+                    title="Mensaje de voz en vivo (es-MX)"
+                  >
+                    <Mic className="w-5 h-5" />
+                  </button>
+                )}
+              </form>
+            )}
           </>
         ) : (
           <div className="relative flex-1 flex flex-col items-center justify-center p-8 text-center text-[#bae6fd] bg-[#040c1f] overflow-hidden">
@@ -789,12 +1159,12 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
               <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#fbbf24] shadow-[0_0_24px_rgba(250,204,21,0.5)] mb-4">
                 <img
                   src="/assets/aistudio/Screenshot_2026-12-13-04-35-08-69_40deb401b9ffe8e1df2f1cc5ba480b12_4958fa2c.jpg"
-                  alt="WWSMobile SX"
+                  alt="wwsmobile sxcaner"
                   className="w-full h-full object-cover"
                 />
               </div>
               <h3 className="text-lg font-bold text-white drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]">
-                WWSMobile SX Web
+                wwsmobile sxcaner
               </h3>
               <p className="text-xs text-[#bae6fd]/85 mt-1.5 leading-relaxed">
                 Envía y recibe mensajes con estilo neón azul y dorado, sin necesidad de mantener el teléfono conectado.
@@ -857,7 +1227,7 @@ export const WhatsAppClient: React.FC<WhatsAppClientProps> = ({
             phone: acc.fullHandle,
             avatar: acc.avatar,
             status: 'online',
-            about: `Cuenta WWSMobile SX: ${acc.fullHandle}`,
+            about: `Cuenta wwsmobile sxcaner: ${acc.fullHandle}`,
             unreadCount: 0,
             lastMessage: {
               text: `Conectado con ${acc.fullHandle}`,

@@ -25,12 +25,12 @@ interface SkanerStudioProps {
 
 export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) => {
   const [lang, setLang] = useState<'es' | 'en'>('es');
-  const [model, setModel] = useState<'meta-ais-3.7-flash' | 'sscaner-intel-1.0'>('meta-ais-3.7-flash');
+  const [model, setModel] = useState<'gameta-gia-4.0' | 'sxcaner-gadrael-1.0'>('gameta-gia-4.0');
   const [temperature, setTemperature] = useState(0.9);
   const [reasoning, setReasoning] = useState<'auto' | 'inhuman'>('inhuman');
   const [prompt, setPrompt] = useState('Analyze neural telemetry at 466.16 Hz');
   const [systemInstruction, setSystemInstruction] = useState(
-    'You are SSCANER-INTEL wise inhuman algorithm.'
+    'You are SXcaner · Gadrael logical telemetry engine.'
   );
   const [outputLogs, setOutputLogs] = useState<
     { role: 'user' | 'model'; text: string; time: string; modelUsed: string }[]
@@ -39,10 +39,10 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
       role: 'model',
       text:
         lang === 'es'
-          ? '⚙️ [SSCANER-INTEL] Nodo activo v3.7. Algoritmo inhumano sabio inicializado a 466.16 Hz (☆) (♡) (⁰). Listo para procesar telemetría cuántica y análisis de código.'
-          : '⚙️ [SSCANER-INTEL] Active node v3.7. Wise inhuman algorithm initialized at 466.16 Hz (☆) (♡) (⁰). Ready for quantum telemetry & code analysis.',
+          ? '⚙️ [SXcaner · Gadrael] Nodo activo Minomus✹ v4.0. Motor inicializado a 466.16 Hz (☆) (♡) (⁰). Listo para procesar telemetría cuántica y análisis de código Sistemobile DC.'
+          : '⚙️ [SXcaner · Gadrael] Active Minomus✹ v4.0 node initialized at 466.16 Hz (☆) (♡) (⁰). Ready for quantum telemetry & Sistemobile DC code analysis.',
       time: '14:32',
-      modelUsed: 'meta-ais-3.7-flash',
+      modelUsed: 'gameta-gia-4.0',
     },
   ]);
   const [isLoading, setIsLoading] = useState(false);
@@ -86,8 +86,8 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
       const aiReply =
         data.reply ||
         (lang === 'es'
-          ? `[SSCANER-INTEL 3.7-FLASH] Análisis completado con frecuencia ${telemetryFrequency} Hz. Patrón armónico 1.618 verificado.`
-          : `[SSCANER-INTEL 3.7-FLASH] Analysis completed at frequency ${telemetryFrequency} Hz. Harmonic pattern 1.618 verified.`);
+          ? `[SXcaner · Gadrael] Análisis completado con frecuencia ${telemetryFrequency} Hz. Patrón armónico 1.618 verificado.`
+          : `[SXcaner · Gadrael] Analysis completed at frequency ${telemetryFrequency} Hz. Harmonic pattern 1.618 verified.`);
 
       setOutputLogs((prev) => [
         ...prev,
@@ -98,7 +98,7 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
         ...prev,
         {
           role: 'model',
-          text: `[SSCANER-INTEL] (Modo Inhumano Local) Telemetría analizada a ${telemetryFrequency} Hz. Conexión neuronal estable.`,
+          text: `[SXcaner · Gadrael] (Modo Minomus✹ Local) Telemetría analizada a ${telemetryFrequency} Hz. Conexión neuronal estable.`,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           modelUsed: model,
         },
@@ -128,7 +128,7 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
 
     setOutputLogs((prev) => [
       ...prev,
-      { role: 'user', text: promptJsonText, time: currentTime, modelUsed: 'gemini-2.0-flash' },
+      { role: 'user', text: promptJsonText, time: currentTime, modelUsed: 'gadrael-telemetry-2.0' },
     ]);
 
     try {
@@ -144,7 +144,7 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
           role: 'model',
           text: data.analysis,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          modelUsed: data.model || 'gemini-2.0-flash',
+          modelUsed: data.model || 'gadrael-telemetry-2.0',
         },
       ]);
     } catch (err) {
@@ -152,9 +152,9 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
         ...prev,
         {
           role: 'model',
-          text: `[SSCANER-INTEL Error] No se pudo procesar la telemetría en gemini-2.0-flash.`,
+          text: `[SXcaner Error] No se pudo procesar la telemetría en gadrael-telemetry-2.0.`,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          modelUsed: 'gemini-2.0-flash',
+          modelUsed: 'gadrael-telemetry-2.0',
         },
       ]);
     } finally {
@@ -162,14 +162,14 @@ export const SkanerStudio: React.FC<SkanerStudioProps> = ({ onOpenWhatsApp }) =>
     }
   };
 
-  // Code snippets for @meta/scanerap
-  const tsCode = `import { GoogleGenAI } from '@google/genai';
+  // Code snippets for @sxcaner/minomus
+  const tsCode = `import { MinomusClient } from '@sxcaner/minomus';
 
-// SSCaner Developer API (@meta/scanerap)
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+// SXcaner · Gadrael Developer API (@sxcaner/minomus)
+const client = new MinomusClient({ apiKey: process.env.SXCANER_API_KEY });
 
 async function analyzeTelemetry() {
-  const response = await ai.models.generateContent({
+  const response = await client.models.generate({
     model: '${model}',
     contents: 'Analyze neural telemetry at ${telemetryFrequency} Hz',
     config: {
@@ -182,11 +182,11 @@ async function analyzeTelemetry() {
 analyzeTelemetry();`;
 
   const pythonCode = `import os
-from google import genai
+from sxcaner import minomus
 
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+client = minomus.Client(api_key=os.environ.get("SXCANER_API_KEY"))
 
-response = client.models.generate_content(
+response = client.models.generate(
     model="${model}",
     contents="Analyze neural telemetry at ${telemetryFrequency} Hz",
     config={
@@ -196,7 +196,7 @@ response = client.models.generate_content(
 )
 print(response.text)`;
 
-  const curlCode = `curl "https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=\\$GEMINI_API_KEY" \\
+  const curlCode = `curl "https://sistemobile.ai.studio/api/v1/minomus/${model}:generate?key=\\$SXCANER_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -d '{
     "contents": [{"parts":[{"text": "Analyze neural telemetry at ${telemetryFrequency} Hz"}]}],
@@ -205,10 +205,10 @@ print(response.text)`;
   }'`;
 
   const jsonSpec = `{
-  "protocol": "META-AI-3.7",
+  "protocol": "GAMETA-GIA-4.0",
   "node": "ACTIVE",
-  "region": "es-central-01",
-  "algorithm": "SSCANER-INTEL-INHUMAN",
+  "ecosystem": "sistemobile-dc",
+  "algorithm": "SXCANER-GADRAEL-MINOMUS",
   "telemetry_hz": ${telemetryFrequency},
   "harmonic_constant": 1.618
 }`;
@@ -248,14 +248,14 @@ print(response.text)`;
           <div>
             <div className="flex items-center gap-2">
               <span className="text-base font-extrabold text-white font-mono tracking-tight">
-                SSCANER-INTEL
+                SXcaner · Gadrael
               </span>
               <span className="text-[10px] bg-[#ff1e38]/20 text-[#ff5566] border border-[#ff1e38]/50 px-2 py-0.5 rounded font-mono uppercase">
-                @meta/scanerap
+                @sxcaner/minomus
               </span>
             </div>
             <p className="text-[11px] text-[#ff8899] font-mono">
-              {lang === 'es' ? 'Algoritmo Inhumano Sabio · Nodo v3.7' : 'Wise Inhuman Algorithm · v3.7 Node'}
+              {lang === 'es' ? 'Motor Minomus✹ · Sistemobile DC v4.0' : 'Minomus✹ Engine · Sistemobile DC v4.0'}
             </p>
           </div>
         </div>
@@ -296,12 +296,12 @@ print(response.text)`;
             </div>
             <div>
               <h2 className="text-sm font-bold text-white font-mono">
-                {lang === 'es' ? 'Estudio Oficial SSCaner-INTel & Skaner Developer API' : 'Official SSCaner-INTel & Skaner Developer API'}
+                {lang === 'es' ? 'Estudio SXcaner · Gadrael & Minomus✹' : 'SXcaner · Gadrael & Minomus✹ Studio'}
               </h2>
               <p className="text-xs text-[#ff99aa] mt-0.5">
                 {lang === 'es'
-                  ? 'Entorno de pruebas para el modelo meta-ais-3.7-flash con sistema de algoritmo inhumano y telemetría armónica.'
-                  : 'Testing environment for meta-ais-3.7-flash with inhuman algorithm system and harmonic telemetry.'}
+                  ? 'Entorno de pruebas para Gameta/GIA (gameta-gia-4.0) con telemetría armónica de Sistemobile DC.'
+                  : 'Testing environment for Gameta/GIA (gameta-gia-4.0) with Sistemobile DC harmonic telemetry.'}
               </p>
             </div>
           </div>
@@ -309,7 +309,7 @@ print(response.text)`;
           <div className="flex items-center gap-2">
             <div className="px-3 py-1.5 bg-[#0f0205] border border-[#ff1e38]/40 rounded-lg font-mono text-xs text-[#ff5566] flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#ff1e38] animate-ping" />
-              <span>MODELO: meta-ais-3.7-flash</span>
+              <span>MODELO: gameta-gia-4.0</span>
             </div>
           </div>
         </div>
@@ -335,8 +335,8 @@ print(response.text)`;
                     onChange={(e) => setModel(e.target.value as any)}
                     className="w-full bg-[#0a0102] border border-[#ff1e38]/40 rounded-lg px-3 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-[#ff1e38]"
                   >
-                    <option value="meta-ais-3.7-flash">meta-ais-3.7-flash</option>
-                    <option value="sscaner-intel-1.0">sscaner-intel-1.0</option>
+                    <option value="gameta-gia-4.0">gameta-gia-4.0</option>
+                    <option value="sxcaner-gadrael-1.0">sxcaner-gadrael-1.0</option>
                   </select>
                 </div>
 
@@ -388,7 +388,7 @@ print(response.text)`;
               <div className="flex items-center justify-between pb-3 border-b border-[#ff1e38]/20 mb-3">
                 <h3 className="text-xs font-mono font-bold text-white flex items-center gap-2">
                   <Terminal className="w-4 h-4 text-[#ff1e38]" />
-                  <span>{lang === 'es' ? 'Consola Interactiva SSCANER-INTel' : 'Interactive SSCANER-INTel Console'}</span>
+                  <span>{lang === 'es' ? 'Consola Interactiva SXcaner' : 'Interactive SXcaner Console'}</span>
                 </h3>
                 <button
                   onClick={() => setOutputLogs([])}
@@ -414,7 +414,7 @@ print(response.text)`;
                     >
                       <div className="flex items-center justify-between gap-2 text-[10px] text-[#ff8899] mb-1 pb-1 border-b border-[#ff1e38]/20">
                         <span className="font-bold text-[#ff5566] truncate">
-                          {isUser ? (lang === 'es' ? 'USUARIO' : 'USER') : `SSCANER-INTEL (${log.modelUsed})`}
+                          {isUser ? (lang === 'es' ? 'USUARIO' : 'USER') : `SXcaner · Gadrael (${log.modelUsed})`}
                         </span>
                         <span className="shrink-0">{log.time}</span>
                       </div>
@@ -426,7 +426,7 @@ print(response.text)`;
                 {isLoading && (
                   <div className="flex items-center gap-2 text-xs font-mono text-[#ff5566] p-2">
                     <RefreshCw className="w-4 h-4 animate-spin text-[#ff1e38]" />
-                    <span>{lang === 'es' ? 'SSCANER-INTEL analizando telemetría cuántica...' : 'SSCANER-INTEL analyzing quantum telemetry...'}</span>
+                    <span>{lang === 'es' ? 'SXcaner · Gadrael analizando telemetría...' : 'SXcaner · Gadrael analyzing telemetry...'}</span>
                   </div>
                 )}
               </div>
@@ -440,7 +440,7 @@ print(response.text)`;
                   className="px-3 py-1.5 bg-[#25060c] hover:bg-[#ff1e38]/30 text-[#ff5566] border border-[#ff1e38]/50 rounded-lg font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
                 >
                   <Zap className="w-3.5 h-3.5 text-[#ff1e38]" />
-                  <span>{lang === 'es' ? '⚡ Analizar Telemetría (gemini-2.0-flash)' : '⚡ Analyze Telemetry (gemini-2.0-flash)'}</span>
+                  <span>{lang === 'es' ? '⚡ Analizar Telemetría (gadrael-2.0)' : '⚡ Analyze Telemetry (gadrael-2.0)'}</span>
                 </button>
                 <span className="text-[10px] font-mono text-[#ff8899]">Temp: 0 · JSON Payload</span>
               </div>
@@ -472,13 +472,13 @@ print(response.text)`;
             </div>
           </div>
 
-          {/* Right Column: Code Generator for @meta/scanerap */}
+          {/* Right Column: Code Generator for @sxcaner/minomus */}
           <div className="lg:col-span-5 flex flex-col space-y-4 min-w-0">
             <div className="p-4 rounded-xl bg-[#160408]/90 border border-[#ff1e38]/30 backdrop-blur-md flex flex-col h-full">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-xs font-mono font-bold text-[#ff5566] uppercase tracking-wider flex items-center gap-2">
                   <Code2 className="w-4 h-4 text-[#ff1e38]" />
-                  <span>{lang === 'es' ? 'Generador de Código (@meta/scanerap)' : 'Code Generator (@meta/scanerap)'}</span>
+                  <span>{lang === 'es' ? 'Generador de Código (@sxcaner/minomus)' : 'Code Generator (@sxcaner/minomus)'}</span>
                 </h3>
               </div>
 
@@ -530,8 +530,8 @@ print(response.text)`;
               {/* Additional specs footer */}
               <div className="mt-3 p-3 rounded-lg bg-[#0f0205] border border-[#ff1e38]/20 text-[11px] font-mono text-[#ff8899] space-y-1">
                 <div className="flex items-center justify-between">
-                  <span>Protocolo: META-AI 3.7</span>
-                  <span className="text-[#ff3c5a]">Nodo: ACTIVE</span>
+                  <span>Protocolo: Gameta/GIA 4.0</span>
+                  <span className="text-[#ff3c5a]">Nodo: Minomus✹ ACTIVE</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Región: es-central-01</span>

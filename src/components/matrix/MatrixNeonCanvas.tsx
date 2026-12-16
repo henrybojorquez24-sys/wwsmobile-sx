@@ -39,7 +39,7 @@ export const MatrixNeonCanvas: React.FC<MatrixNeonCanvasProps> = ({
 
     // Characters pool including katakana, cyber runes, Android icons, stars and symbols
     const chars =
-      '01§★010101ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789META★🤖🌐⚡◈⬡⌬⎔⏣';
+      '01§★010101ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789GIA★SX✹🤖🌐⚡◈⬡⌬⎔⏣';
 
     // Stream definition
     interface Stream {
@@ -302,7 +302,7 @@ export const MatrixNeonCanvas: React.FC<MatrixNeonCanvasProps> = ({
           {controlsOpen && (
             <div className="mt-2 w-64 bg-[#031309]/95 border border-[#00ff66]/40 rounded-xl p-4 shadow-2xl backdrop-blur-lg text-xs font-mono text-[#a7f3d0] space-y-3">
               <div className="flex items-center justify-between border-b border-[#00ff66]/20 pb-2">
-                <span className="text-[#39ff14] font-bold">Parámetros META ★</span>
+                <span className="text-[#39ff14] font-bold">Parámetros Gameta/GIA</span>
                 <button
                   onClick={() => {
                     setSpeedMultiplier(1.2);
@@ -364,7 +364,7 @@ export const MatrixNeonCanvas: React.FC<MatrixNeonCanvasProps> = ({
               </div>
 
               <div className="pt-1 text-[10px] text-[#6ee7b7]/70 border-t border-[#00ff66]/20">
-                Inspirado en la matriz cibernética de Chromium & Android.
+                Impulsado por la matriz cibernética de Sistemobile DC · Minomus✹.
               </div>
             </div>
           )}

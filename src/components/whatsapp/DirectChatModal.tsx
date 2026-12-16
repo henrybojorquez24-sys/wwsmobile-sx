@@ -17,7 +17,7 @@ export const DirectChatModal: React.FC<DirectChatModalProps> = ({
 }) => {
   const [countryCode, setCountryCode] = useState('+34');
   const [phone, setPhone] = useState('612345678');
-  const [message, setMessage] = useState('Hola! Te contacto a través de WWSMobile SX.');
+  const [message, setMessage] = useState('Hola! Te contacto a través de wwsmobile sxcaner.');
   const [copied, setCopied] = useState(false);
   const [showQR, setShowQR] = useState(false);
 
@@ -26,7 +26,6 @@ export const DirectChatModal: React.FC<DirectChatModalProps> = ({
   const fullPhone = `${countryCode.replace('+', '')}${phone.replace(/\D/g, '')}`;
   const encodedMsg = encodeURIComponent(message);
   const waMeUrl = `https://wa.me/${fullPhone}?text=${encodedMsg}`;
-  const whatsappSchemeUrl = `whatsapp://send?phone=${fullPhone}&text=${encodedMsg}`;
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -56,8 +55,8 @@ export const DirectChatModal: React.FC<DirectChatModalProps> = ({
               <Send className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-[#e9edef]">WWSMobile SX Click-to-Chat</h3>
-              <p className="text-xs text-[#8696a0]">Iniciar conversación sin guardar en contactos</p>
+              <h3 className="text-base font-semibold text-[#e9edef]">wwsmobile sxcaner · Enlace directo</h3>
+              <p className="text-xs text-[#8696a0]">Iniciar conversación wa.me sin guardar en contactos</p>
             </div>
           </div>
           <button
@@ -151,7 +150,7 @@ export const DirectChatModal: React.FC<DirectChatModalProps> = ({
                     <div className="bg-white col-span-2" />
                   </div>
                 </div>
-                <p className="text-[11px] text-[#8696a0] mt-2">Escanea para iniciar chat directo en WWSMobile SX</p>
+                <p className="text-[11px] text-[#8696a0] mt-2">Escanea para iniciar chat directo en wwsmobile sxcaner</p>
               </div>
             )}
           </div>
@@ -164,7 +163,7 @@ export const DirectChatModal: React.FC<DirectChatModalProps> = ({
             className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#8696a0] hover:text-[#e9edef] bg-[#222e35] hover:bg-[#374248] rounded-lg border border-[#374248] transition-colors"
           >
             <ShieldCheck className="w-4 h-4 text-[#00a884]" />
-            <span>Simular en Chromium IntentHandler</span>
+            <span>Simular en Sistemobile DC</span>
           </button>
 
           <button
@@ -172,7 +171,7 @@ export const DirectChatModal: React.FC<DirectChatModalProps> = ({
             className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#111b21] bg-[#00a884] hover:bg-[#00a884]/90 rounded-lg transition-colors shadow-sm"
           >
             <ExternalLink className="w-4 h-4" />
-            <span>Abrir en WWSMobile SX</span>
+            <span>Abrir en wwsmobile sxcaner</span>
           </button>
         </div>
       </div>

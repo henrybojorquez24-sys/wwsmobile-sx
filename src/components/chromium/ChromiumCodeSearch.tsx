@@ -29,7 +29,7 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
   onOpenWhatsAppClient,
 }) => {
   const [currentMatchIndex, setCurrentMatchIndex] = useState(initialMatchIndex);
-  const [searchQuery, setSearchQuery] = useState('WhatsApp');
+  const [searchQuery, setSearchQuery] = useState('wwsmobile');
   const [showFileTree, setShowFileTree] = useState(true);
   const [copiedCode, setCopiedCode] = useState(false);
   const [selectedFolder, setSelectedFolder] = useState<string>('browser');
@@ -54,38 +54,34 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
   // Split lines for line numbers and syntax styling
   const lines = CHROMIUM_SOURCE_CODE.trim().split('\n');
 
-  // Related files from the prompt
+  // Related proprietary ecosystem files
   const browserFiles = [
     'ActivityTabProvider.java',
     'ActivityUtils.java',
-    'AppHooks.java',
-    'AutofillOptionsLauncher.java',
-    'BrowserRestartActivity.java',
-    'ChromeTabbedActivity.java',
-    'ExternalIntentUrlChecker.java',
-    'IntentHandler.java',
-    'LaunchIntentDispatcher.java',
-    'ServiceTabLauncher.java',
+    'GadraelGuard.java',
+    'MinomusCore.java',
+    'MsncDigitalBridge.java',
+    'SistemobileRouter.java',
+    'SxcanerLauncher.java',
     'WarmupManager.java',
   ];
 
   return (
     <div className="flex flex-col h-full w-full max-w-full min-w-0 bg-[#1e1e1e] text-[#cccccc] font-sans overflow-hidden">
-      {/* 1. Official Google Chromium Code Search Notice Banner (from prompt) */}
+      {/* 1. Sistemobile DC Code Search Notice Banner */}
       <div className="bg-[#1a2332] border-b border-[#2d3748] px-3 sm:px-4 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs text-[#90cdf4] shrink-0 min-w-0">
         <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
           <Info className="w-4 h-4 shrink-0 text-[#63b3ed]" />
           <p className="truncate">
-            <strong className="font-semibold text-white">Aviso:</strong> Durante los próximos días,
-            implementaremos el inicio de sesión con Google para la búsqueda de código de Chromium. Si experimenta
-            algún problema al iniciar sesión, infórmelo aquí. Para informar otros problemas, visite:{' '}
+            <strong className="font-semibold text-white">Aviso:</strong> Buscador de Código{' '}
+            <strong className="text-white">Sistemobile DC · SXcaner</strong> vinculado con MSN Correo Digital. Reportes en:{' '}
             <a
-              href="https://issues.chromium.org/457696388"
+              href="https://sistemobile.ai.studio/"
               target="_blank"
               rel="noreferrer"
               className="text-[#63b3ed] underline hover:text-[#90cdf4]"
             >
-              https://issues.chromium.org/457696388
+              https://sistemobile.ai.studio/
             </a>
           </p>
         </div>
@@ -94,42 +90,36 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
             onClick={onOpenWhatsAppClient}
             className="flex items-center gap-1.5 px-2.5 py-1 bg-[#00a884] text-[#111b21] hover:bg-[#00a884]/90 rounded text-xs font-semibold transition-colors whitespace-nowrap"
           >
-            <span>Volver a WWSMobile SX</span>
+            <span>Volver a wwsmobile sxcaner</span>
             <ExternalLink className="w-3 h-3" />
           </button>
         </div>
       </div>
 
-      {/* 2. Top Search & Navigation Bar (Chromium source.chromium.org header) */}
+      {/* 2. Top Search & Navigation Bar */}
       <div className="bg-[#252526] border-b border-[#3c3c3c] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 min-w-0">
         {/* Breadcrumb path */}
         <div className="flex items-center gap-1.5 text-xs text-[#9cdcfe] font-mono overflow-x-auto max-w-full min-w-0 py-1 whitespace-nowrap">
-          <span className="text-[#4ec9b0] font-semibold">chromium</span>
+          <span className="text-[#4ec9b0] font-semibold">sistemobile</span>
           <span className="text-[#808080]">/</span>
-          <span className="text-[#cccccc]">src</span>
+          <span className="text-[#cccccc]">dc</span>
           <span className="text-[#808080]">/</span>
           <span className="text-[#dcdcaa] flex items-center gap-1">
             <GitBranch className="w-3 h-3" /> main
           </span>
           <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">chrome</span>
+          <span className="text-[#9cdcfe]">sxcaner</span>
           <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">android</span>
-          <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">java</span>
-          <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">src</span>
+          <span className="text-[#9cdcfe]">core</span>
           <span className="text-[#808080]">/</span>
           <span className="text-[#9cdcfe]">org</span>
           <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">chromium</span>
+          <span className="text-[#9cdcfe]">sistemobile</span>
           <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">chrome</span>
-          <span className="text-[#808080]">/</span>
-          <span className="text-[#9cdcfe]">browser</span>
+          <span className="text-[#9cdcfe]">dc</span>
           <span className="text-[#808080]">/</span>
           <span className="bg-[#37373d] text-white px-2 py-0.5 rounded font-medium">
-            IntentHandler.java
+            SistemobileRouter.java
           </span>
         </div>
 
@@ -171,30 +161,30 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0e639c] hover:bg-[#1177bb] text-white rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-white" />
-            <span>Simular Intent</span>
+            <span>Simular Ruta</span>
           </button>
         </div>
       </div>
 
       {/* 3. Main Workspace: File Tree (left) + Code Viewer (center) + Match Inspector (right) */}
       <div className="flex flex-col md:flex-row flex-1 min-h-0 min-w-0 overflow-hidden">
-        {/* Left Side: Directory Structure from prompt */}
+        {/* Left Side: Directory Structure */}
         {showFileTree && (
           <aside className="w-60 xl:w-64 border-r border-[#2d2d2d] bg-[#252526] hidden lg:flex flex-col text-xs shrink-0 select-none min-w-0">
             <div className="p-3 border-b border-[#2d2d2d] text-[#858585] font-semibold uppercase tracking-wider text-[10px] flex items-center justify-between">
               <span>Explorador de Archivos</span>
-              <span className="text-[10px] font-mono text-[#00a884]">Chromium</span>
+              <span className="text-[10px] font-mono text-[#00a884]">Sistemobile DC</span>
             </div>
 
             <div className="flex-1 overflow-y-auto p-2 space-y-0.5 font-mono text-[11px]">
               <div className="flex items-center gap-1 text-[#cccccc] font-medium py-1 px-1">
                 <FolderOpen className="w-3.5 h-3.5 text-[#dcb67a]" />
-                <span>org.chromium.chrome.browser</span>
+                <span>org.sistemobile.dc.sxcaner</span>
               </div>
 
               <div className="pl-4 space-y-0.5">
                 {browserFiles.map((file) => {
-                  const isActive = file === 'IntentHandler.java';
+                  const isActive = file === 'SistemobileRouter.java';
                   return (
                     <div
                       key={file}
@@ -220,7 +210,7 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
                 Rama: <span className="text-[#9cdcfe] font-mono">main</span>
               </div>
               <div>
-                Coincidencias WWSMobile SX: <span className="text-[#ffd700] font-mono font-bold">6</span>
+                Coincidencias wwsmobile sxcaner: <span className="text-[#ffd700] font-mono font-bold">6</span>
               </div>
             </div>
           </aside>
@@ -232,9 +222,9 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
           <div className="bg-[#2d2d2d] border-b border-[#1e1e1e] flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 shrink-0 min-w-0">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <FileCode className="w-4 h-4 text-[#00a884] shrink-0" />
-              <span className="text-xs font-mono text-white font-medium shrink-0">IntentHandler.java</span>
+              <span className="text-xs font-mono text-white font-medium shrink-0">SistemobileRouter.java</span>
               <span className="text-[11px] text-[#858585] truncate">
-                (org.chromium.chrome.browser.IntentHandler)
+                (org.sistemobile.dc.sxcaner.SistemobileRouter)
               </span>
             </div>
 
@@ -263,12 +253,12 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
                 {lines.map((line, idx) => {
                   const lineNum = idx + 1;
                   const isMatchLine =
-                    line.includes('PACKAGE_WHATSAPP') ||
-                    line.includes('isWhatsAppIntent') ||
-                    line.includes('EXTRA_WHATSAPP_SHARE_PAYLOAD') ||
-                    line.includes('isWhatsAppUrl') ||
-                    line.includes('handleWhatsAppExternalIntent') ||
-                    line.includes('createWhatsAppShareIntent');
+                    line.includes('PACKAGE_SXCANER') ||
+                    line.includes('isSxcanerLink') ||
+                    line.includes('EXTRA_SXCANER_ENTRY_POINT') ||
+                    line.includes('createSxcanerRoute') ||
+                    line.includes('isLaunchedBySxcaner') ||
+                    line.includes('HOST_WA_ME');
 
                   return (
                     <tr
@@ -297,15 +287,15 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
           </div>
         </div>
 
-        {/* Right Side: Match Details & WhatsApp Bridge Inspector */}
+        {/* Right Side: Match Details & Sistemobile Bridge Inspector */}
         <aside className="w-full md:w-64 lg:w-72 xl:w-80 max-h-60 md:max-h-none border-t md:border-t-0 md:border-l border-[#2d2d2d] bg-[#252526] p-4 flex flex-col justify-between overflow-y-auto shrink-0 text-xs min-w-0">
           <div className="space-y-4">
             <div className="border-b border-[#3c3c3c] pb-3">
               <span className="text-[10px] uppercase font-bold text-[#858585] tracking-wider">
-                Detalle de Coincidencia ({currentMatchIndex + 1}/6)
+                Detalle de Coincidencia ({currentMatchIndex + 1}/{matches.length})
               </span>
               <h4 className="text-sm font-semibold text-white mt-1">
-                Línea {currentMatch.lineNumber}: WWSMobile SX Integration
+                Línea {currentMatch.lineNumber}: Integración wwsmobile sxcaner
               </h4>
             </div>
 
@@ -329,23 +319,22 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
             <div className="p-3 bg-[#1e272e] border border-[#2d3748] rounded-lg space-y-2">
               <div className="flex items-center gap-1.5 text-[#48bb78] font-semibold text-xs">
                 <ShieldAlert className="w-4 h-4" />
-                <span>Seguridad de Intents en Android</span>
+                <span>Seguridad Gadrael en Sistemobile DC</span>
               </div>
               <p className="text-[11px] text-[#a0aec0] leading-snug">
-                Chromium sanitiza los extras de la intención antes de lanzarla a{' '}
-                <code className="text-[#68d391] font-mono">com.whatsapp</code>, evitando que datos de sesión o
-                marcadores internos sean filtrados.
+                Sistemobile DC y Gadrael sanitizan los parámetros de la ruta antes de despacharla a{' '}
+                <code className="text-[#68d391] font-mono">com.wwsmobile.sxcaner</code>, evitando filtración de datos de sesión.
               </p>
             </div>
           </div>
 
           <div className="pt-4 border-t border-[#3c3c3c] space-y-2">
             <button
-              onClick={() => onOpenIntentSimulator('whatsapp://send?phone=34612345678&text=Hola')}
+              onClick={() => onOpenIntentSimulator('https://wa.me/34612345678?text=Hola')}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-[#0e639c] hover:bg-[#1177bb] text-white rounded font-medium transition-colors"
             >
               <Play className="w-3.5 h-3.5 fill-white" />
-              <span>Probar este Handler en Simulador</span>
+              <span>Probar esta Ruta en Simulador</span>
             </button>
 
             <button
@@ -353,7 +342,7 @@ export const ChromiumCodeSearch: React.FC<ChromiumCodeSearchProps> = ({
               className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-[#202c33] hover:bg-[#2a3942] text-[#00a884] border border-[#00a884]/40 rounded font-medium transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Abrir WWSMobile SX</span>
+              <span>Abrir wwsmobile sxcaner</span>
             </button>
           </div>
         </aside>
@@ -373,18 +362,18 @@ function renderSyntaxLine(line: string) {
   if (line.trim().startsWith('@')) {
     return <span className="text-[#c586c0]">{line}</span>;
   }
-  if (line.includes('PACKAGE_WHATSAPP') || line.includes('isWhatsAppIntent')) {
+  if (line.includes('PACKAGE_SXCANER') || line.includes('isSxcanerLink')) {
     return (
       <span>
-        {line.split(/(PACKAGE_WHATSAPP|isWhatsAppIntent|"com.whatsapp")/g).map((part, i) => {
-          if (part === 'PACKAGE_WHATSAPP' || part === 'isWhatsAppIntent') {
+        {line.split(/(PACKAGE_SXCANER|isSxcanerLink|"com\.wwsmobile\.sxcaner")/g).map((part, i) => {
+          if (part === 'PACKAGE_SXCANER' || part === 'isSxcanerLink') {
             return (
               <span key={i} className="text-[#ffd700] font-bold bg-[#ffd700]/20 px-1 rounded">
                 {part}
               </span>
             );
           }
-          if (part === '"com.whatsapp"') {
+          if (part === '"com.wwsmobile.sxcaner"') {
             return (
               <span key={i} className="text-[#ce9178] font-bold">
                 {part}

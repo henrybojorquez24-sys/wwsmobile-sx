@@ -20,6 +20,7 @@ import {
   RotateCcw,
   Radio as RadioIcon,
   ChevronRight,
+  Menu,
 } from 'lucide-react';
 import { WhatsAppClient } from './components/whatsapp/WhatsAppClient';
 import { ChromiumCodeSearch } from './components/chromium/ChromiumCodeSearch';
@@ -32,6 +33,7 @@ import { StatusViewerModal } from './components/whatsapp/StatusViewerModal';
 import { INITIAL_CONTACTS, INITIAL_MESSAGES, STATUS_STORIES } from './data/mockData';
 import { Contact, Message, StatusStory } from './types';
 import { abrirWhatsApp } from './utils/whatsapp';
+import { speakSpanish } from './utils/speechVoiceService';
 
 const DEFAULT_AVATAR = '/src/assets/images/avatar_sofia_1794140295693.jpg';
 const PROFILE_STORAGE_KEY = 'wwsmobile_sx_user_profile_v1';
@@ -166,8 +168,13 @@ export default function App() {
     e.target.value = '';
   };
 
-  // Auto reply and META ★ AI responses generator
-  const handleSendMessage = async (contactId: string, text: string) => {
+  // Auto reply and WWSMobile SX AI responses generator
+  const handleSendMessage = async (
+    contactId: string,
+    text: string,
+    isVoicePrompt: boolean = false,
+    voiceDuration?: string
+  ) => {
     const newMessage: Message = {
       id: `msg-${Date.now()}`,
       senderId: 'me',
@@ -175,6 +182,8 @@ export default function App() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isOutgoing: true,
       status: 'delivered',
+      type: voiceDuration ? 'voice' : 'text',
+      voiceDuration,
     };
 
     setMessages((prev) => ({
@@ -199,32 +208,37 @@ export default function App() {
       )
     );
 
-    // If message is sent to META ★ AI contact
+    // If message is sent to WWSMobile SX AI contact
     if (contactId === 'eta-ai') {
       try {
         const response = await fetch('/api/eta-ai/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text }),
+          body: JSON.stringify({ message: text, tool: isVoicePrompt ? 'voice' : undefined }),
         });
         const data = await response.json();
 
         const replyMsg: Message = {
           id: `eta-${Date.now()}`,
           senderId: 'eta-ai',
-          text: data.reply || '★ Respuesta generada por **META ★**',
+          text: data.reply || '✹ Respuesta generada por Gameta/GIA · Minomus✹',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           isOutgoing: false,
           status: 'read',
           type: data.imageUrl ? 'image' : data.toolUsed === 'code' ? 'code' : 'text',
           mediaUrl: data.imageUrl,
-          codeSnippet: data.toolUsed === 'code' ? { language: 'java', code: `// IntentHandler WhatsApp Check\nif (IntentHandler.isWhatsAppIntent(intent)) {\n    sanitizeIntentForExternalApp(intent);\n    IntentUtils.safeStartActivity(ctx, intent);\n}` } : undefined,
+          codeSnippet: data.toolUsed === 'code' ? { language: 'java', code: `// SistemobileRouter Verificación\nif (SistemobileRouter.isSxcanerLink(route)) {\n    GadraelGuard.sanitizeRoute(route);\n    SistemobileDC.dispatchSafe(ctx, route);\n}` } : undefined,
         };
 
         setMessages((prev) => ({
           ...prev,
           'eta-ai': [...(prev['eta-ai'] || []), replyMsg],
         }));
+
+        // Automatically vocalize AI response in Spanish (es-MX) if requested by voice
+        if (isVoicePrompt) {
+          speakSpanish(replyMsg.text);
+        }
 
         setContacts((prev) =>
           prev.map((c) =>
@@ -243,25 +257,25 @@ export default function App() {
         );
         return;
       } catch (err) {
-        console.error('Error fetching META ★ reply:', err);
+        console.error('Error fetching WWSMobile SX reply:', err);
       }
     }
 
     // Standard contacts auto-reply after 1.2s
     setTimeout(() => {
-      let replyText = '¡Recibido! Revisando los logs de Chromium para verificar la compatibilidad.';
-      if (text.toLowerCase().includes('intent') || text.toLowerCase().includes('android')) {
+      let replyText = '¡Recibido! Revisando los registros de Sistemobile DC para verificar la compatibilidad.';
+      if (text.toLowerCase().includes('intent') || text.toLowerCase().includes('android') || text.toLowerCase().includes('ruta')) {
         replyText =
-          'Exacto, en IntentHandler.java se valida com.whatsapp mediante isWhatsAppIntent() antes de despachar.';
+          'Exacto, en SistemobileRouter.java se valida com.wwsmobile.sxcaner mediante isSxcanerLink() antes de despachar.';
       } else if (text.toLowerCase().includes('wa.me') || text.toLowerCase().includes('link') || text.toLowerCase().includes('enlace')) {
         replyText =
-          'Los enlaces wa.me se redirigen automáticamente a la app nativa si está presente en el sistema Android.';
+          'Los enlaces wa.me se enrutan directamente hacia wwsmobile sxcaner cuando el destino está disponible.';
       } else if (contactId === 'sofia') {
         replyText =
-          '¡Buen punto! Acabo de enviar el patch a revisión en Chromium Gerrit para asegurar el flag EXTRA_FROM_SEND_TAB_TO_SELF.';
-      } else if (contactId === 'carlos') {
+          '¡Buen punto! Acabo de enviar el ajuste a revisión en Sistemobile DC para asegurar la validación de Gadrael.';
+      } else if (contactId === 'carlos' || contactId === 'marcos') {
         replyText =
-          'Genial, funciona fluido tanto en Chrome Android como en la sesión de WhatsApp Web.';
+          'Genial, funciona fluido tanto en Sistemobile DC como en la sesión de wwsmobile sxcaner.';
       }
 
       const replyMsg: Message = {
@@ -346,6 +360,21 @@ export default function App() {
             <span>Atrás</span>
           </a>
 
+          {/* Three-lines Menu button (opens secondary navigation box) */}
+          <button
+            type="button"
+            onClick={() => setProfileMenuOpen((prev) => !prev)}
+            className={`p-2 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+              profileMenuOpen
+                ? 'bg-[#132c5e] text-[#fbbf24] border-[#fbbf24]/60'
+                : 'bg-[#0b1d42]/90 hover:bg-[#132c5e] text-[#e0f2fe] border-[#38bdf8]/40'
+            }`}
+            title="Menú de wwsmobile sxcaner"
+            aria-label="Abrir menú principal"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+
           {/* Profile Circle button (opens nav box & gallery photo) */}
           <button
             type="button"
@@ -353,8 +382,8 @@ export default function App() {
             className={`relative w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-[#fbbf24] via-[#38bdf8] to-[#00e676] shrink-0 transition-transform active:scale-95 cursor-pointer shadow-[0_0_12px_rgba(250,204,21,0.45)] ${
               profileMenuOpen ? 'ring-2 ring-[#fbbf24] shadow-[0_0_16px_#fbbf24]' : 'hover:scale-105'
             }`}
-            title="Perfil y Menú WWSMobile SX"
-            aria-label="Abrir menú de perfil WWSMobile SX"
+            title="Perfil y Menú wwsmobile sxcaner"
+            aria-label="Abrir menú de perfil wwsmobile sxcaner"
           >
             <div className="w-full h-full rounded-full overflow-hidden bg-[#040c1f]">
               <img
@@ -369,10 +398,10 @@ export default function App() {
 
           {/* Brand wordmark */}
           <span className="text-sm sm:text-base font-bold tracking-tight text-[#fbbf24] drop-shadow-[0_0_8px_rgba(250,204,21,0.5)] whitespace-nowrap font-mono truncate">
-            WWSMobile SX
+            wwsmobile sxcaner
           </span>
 
-          {/* Profile & Navigation Box ("cuadro") */}
+          {/* Profile & Navigation Box ("cuadro") behind three-lines icon & profile circle */}
           {profileMenuOpen && (
             <div className="absolute left-0 top-12 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-[#111b21] border border-[#2a3942] rounded-2xl shadow-2xl overflow-hidden z-50 text-[#e9edef] animate-in fade-in duration-150">
               {/* Account & Gallery Profile Photo Header */}
@@ -425,12 +454,12 @@ export default function App() {
                     <span className="truncate">Cuenta vinculada a wwsmobile.ai.studio</span>
                   </div>
                   <div className="truncate text-[#8696a0]/80">
-                    Registro: msn-digital.ai.studio · sistemobile.ai.studio
+                    MSN Correo Digital · sistemobile.ai.studio
                   </div>
                 </div>
               </div>
 
-              {/* Navigation Buttons Box (from screenshot 2) */}
+              {/* Navigation Buttons Box */}
               <div className="p-2 space-y-1 max-h-[55vh] overflow-y-auto">
                 <button
                   type="button"
@@ -445,7 +474,7 @@ export default function App() {
                   }`}
                 >
                   <MessageSquare className="w-4 h-4 shrink-0" />
-                  <span>WWSMobile SX</span>
+                  <span>wwsmobile sxcaner</span>
                 </button>
 
                 <button
@@ -461,7 +490,7 @@ export default function App() {
                   }`}
                 >
                   <Sparkles className="w-4 h-4 shrink-0" />
-                  <span>WWSMobile SX Cyberspace</span>
+                  <span>Gameta/GIA · Minomus✹</span>
                 </button>
 
                 <button
@@ -478,7 +507,7 @@ export default function App() {
                   }`}
                 >
                   <Code2 className="w-4 h-4 shrink-0" />
-                  <span>Chromium Code Search</span>
+                  <span>Buscador de Código Sistemobile</span>
                 </button>
 
                 <button
@@ -494,7 +523,7 @@ export default function App() {
                   }`}
                 >
                   <Cpu className="w-4 h-4 shrink-0" />
-                  <span>Intent Studio</span>
+                  <span>Motor de Rutas Sistemobile DC</span>
                 </button>
 
                 <button
@@ -510,11 +539,11 @@ export default function App() {
                   }`}
                 >
                   <Radio className="w-4 h-4 text-[#ff1e38] shrink-0 animate-pulse" />
-                  <span>SSCANER-INTEL</span>
+                  <span>SXcaner · Gadrael</span>
                 </button>
 
                 <a
-                  href="https://issues.chromium.org/457696388"
+                  href="https://sistemobile.ai.studio/"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setProfileMenuOpen(false)}
@@ -522,9 +551,9 @@ export default function App() {
                 >
                   <span className="flex items-center gap-3">
                     <ExternalLink className="w-4 h-4 text-[#8696a0] shrink-0" />
-                    <span>Incidencias</span>
+                    <span>Portal Sistemobile</span>
                   </span>
-                  <span className="text-[10px] text-[#8696a0]">Chromium</span>
+                  <span className="text-[10px] text-[#8696a0]">Sistemobile DC</span>
                 </a>
 
                 <button
@@ -536,7 +565,7 @@ export default function App() {
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-[#39ff14] hover:bg-[#202c33] transition-colors cursor-pointer"
                 >
                   <PhoneCall className="w-4 h-4 shrink-0" />
-                  <span>Servicio</span>
+                  <span>Enlace directo wa.me</span>
                 </button>
               </div>
 
@@ -561,23 +590,15 @@ export default function App() {
           )}
         </div>
 
-        {/* Right Zone: Theme Toggle + Primary Action */}
+        {/* Right Zone: Clean Primary Action */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            onClick={toggleTheme}
-            className="p-1.5 rounded-lg text-[#8696a0] hover:text-[#e9edef] hover:bg-[#202c33] transition-colors"
-            title={isDarkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-          >
-            {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-          </button>
-
           {currentTab === 'eta' ? (
             <button
               onClick={() => setCurrentTab('whatsapp')}
               className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#040c1f] bg-[#38bdf8] hover:bg-[#38bdf8]/90 rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-[0_0_14px_rgba(56,189,248,0.45)] flex items-center gap-1.5"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              <span>Abrir WWSMobile SX</span>
+              <span>Abrir wwsmobile sxcaner</span>
             </button>
           ) : (
             <button
@@ -585,7 +606,7 @@ export default function App() {
               className="px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-[#040c1f] bg-gradient-to-r from-[#fbbf24] to-[#facc15] hover:brightness-110 rounded-lg transition-all whitespace-nowrap shrink-0 shadow-[0_0_16px_rgba(250,204,21,0.5)] flex items-center gap-1.5 font-mono"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Motor WWSMobile SX</span>
+              <span>Gameta/GIA · Minomus✹</span>
             </button>
           )}
         </div>
@@ -603,6 +624,8 @@ export default function App() {
             onSendMessage={handleSendMessage}
             onAddContact={handleAddContact}
             onOpenEtaAIEngine={() => setCurrentTab('eta')}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenSkaner={() => setCurrentTab('sscaner')}
             onSwitchToCodeSearch={(matchIdx) => {
               setHighlightMatchIndex(matchIdx || 0);
               setCurrentTab('chromium');
@@ -676,7 +699,7 @@ export default function App() {
               <div className="flex items-center gap-2.5">
                 <Settings className="w-5 h-5 text-[#00a884]" />
                 <div>
-                  <h2 className="text-sm font-bold text-white">Ajustes de WWSMobile SX</h2>
+                  <h2 className="text-sm font-bold text-white">Ajustes de wwsmobile sxcaner</h2>
                   <p className="text-[11px] text-[#8696a0]">Perfil conectado y acceso principal</p>
                 </div>
               </div>
@@ -735,7 +758,7 @@ export default function App() {
                   <span>Cuenta principal vinculada</span>
                 </div>
                 <p className="text-[11px] text-[#8696a0] leading-relaxed">
-                  Misma cuenta registrada en <a href="https://msn-digital.ai.studio/" target="_blank" rel="noopener noreferrer" className="text-[#e9edef] underline hover:text-[#39ff14] font-mono">msn-digital.ai.studio</a> y conectada con <span className="text-[#e9edef] font-mono">sistemobile.ai.studio</span> para acceder a <span className="text-[#e9edef] font-mono">wwsmobile.ai.studio</span>.
+                  Misma cuenta registrada en <a href="https://msn-digital.ai.studio/" target="_blank" rel="noopener noreferrer" className="text-[#e9edef] underline hover:text-[#39ff14] font-mono">MSN Correo Digital</a> y conectada con <span className="text-[#e9edef] font-mono">sistemobile.ai.studio</span> para acceder a <span className="text-[#e9edef] font-mono">wwsmobile.ai.studio</span>.
                 </p>
 
                 <div>
@@ -798,11 +821,52 @@ export default function App() {
                 </button>
               </div>
 
+              {/* Secondary Ecosystem Tools inside Ajustes */}
+              <div className="space-y-2 pt-3 border-t border-[#222e35]">
+                <div className="text-xs font-semibold text-white">Módulos de Sistemobile DC & SXcaner</div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHighlightMatchIndex(0);
+                      setCurrentTab('chromium');
+                      setSettingsOpen(false);
+                    }}
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#374248] text-[11px] font-medium text-[#e9edef] transition-colors cursor-pointer"
+                  >
+                    <Code2 className="w-3.5 h-3.5 text-[#00a884] shrink-0" />
+                    <span className="truncate">Código Sistemobile</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentTab('intent');
+                      setSettingsOpen(false);
+                    }}
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#374248] text-[11px] font-medium text-[#e9edef] transition-colors cursor-pointer"
+                  >
+                    <Cpu className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
+                    <span className="truncate">Rutas Sistemobile DC</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentTab('sscaner');
+                      setSettingsOpen(false);
+                    }}
+                    className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[#202c33] hover:bg-[#2a3942] border border-[#374248] text-[11px] font-medium text-[#ff8899] transition-colors cursor-pointer"
+                  >
+                    <Radio className="w-3.5 h-3.5 text-[#ff1e38] shrink-0" />
+                    <span className="truncate">SXcaner · Gadrael</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Published URL Route & Main Bridge */}
               <div className="space-y-2.5 pt-3 border-t border-[#222e35]">
                 <div className="text-xs font-semibold text-white flex items-center gap-1.5">
                   <Link2 className="w-4 h-4 text-[#39ff14]" />
-                  <span>Ruta de acceso WWSMobile SX</span>
+                  <span>Ruta de acceso wwsmobile sxcaner</span>
                 </div>
                 <div className="flex items-center gap-2 bg-[#0c1317] border border-[#2a3942] rounded-lg p-2.5">
                   <code className="text-[11px] text-[#39ff14] font-mono flex-1 truncate">

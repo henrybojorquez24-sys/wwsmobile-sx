@@ -129,28 +129,31 @@ export const MatrixBlueChatCanvas: React.FC<MatrixBlueChatCanvasProps> = ({
       {/* Canvas Matrix Blue ∅ & 1 Rain */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block z-0" />
 
-      {/* Center WhatsApp Watermark Logo */}
+      {/* Center SXcaner · Minomus✹ Watermark Logo */}
       {showLogo && (
         <div className="absolute inset-0 flex items-center justify-center z-1 pointer-events-none opacity-20">
           <div className="relative flex items-center justify-center">
             {/* Outer neon blue glow ring */}
             <div className="absolute w-44 h-44 rounded-full bg-[#00f0ff]/20 blur-xl animate-pulse" />
-            
-            {/* WhatsApp SVG Logo in Neon Blue */}
+
+            {/* Proprietary SXcaner · Minomus✹ Geometric Emblem in Neon Blue */}
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              className="w-32 h-32 text-[#00f0ff] fill-current filter drop-shadow-[0_0_15px_#00f0ff]"
+              viewBox="0 0 64 64"
+              className="w-32 h-32 text-[#00f0ff] fill-none stroke-current filter drop-shadow-[0_0_15px_#00f0ff]"
+              strokeWidth="2.4"
             >
-              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01C17.18 3.03 14.69 2 12.04 2zM12.04 20.1c-1.43 0-2.83-.38-4.06-1.1l-.29-.17-3.03.8.81-2.95-.19-.31c-.81-1.31-1.24-2.83-1.24-4.38 0-4.55 3.7-8.25 8.25-8.25 2.2 0 4.27.86 5.82 2.42 1.56 1.56 2.41 3.63 2.41 5.83 0 4.55-3.7 8.25-8.25 8.25zm4.52-6.17c-.25-.13-1.47-.73-1.7-.81-.23-.08-.4-.13-.57.13-.17.25-.66.81-.81.98-.15.17-.3.19-.55.06-.25-.13-1.05-.39-2-1.24-.74-.66-1.24-1.48-1.39-1.73-.15-.25-.02-.38.11-.51.11-.11.25-.3.38-.45.13-.15.17-.25.25-.42.08-.17.04-.32-.02-.45-.06-.13-.57-1.38-.78-1.89-.2-.5-.41-.43-.57-.44h-.49c-.17 0-.45.06-.69.32-.24.25-.91.89-.91 2.17 0 1.28.93 2.52 1.06 2.7.13.17 1.83 2.79 4.43 3.91.62.27 1.1.43 1.48.55.62.2 1.18.17 1.62.1.5-.08 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29z" />
+              <circle cx="32" cy="32" r="24" />
+              <polygon points="32,10 38,26 54,32 38,38 32,54 26,38 10,32 26,26" />
+              <circle cx="32" cy="32" r="5" fill="currentColor" />
             </svg>
           </div>
         </div>
       )}
 
-      {/* Watermark text as seen in screenshot */}
+      {/* Watermark text */}
       <div className="absolute bottom-24 right-4 z-10 pointer-events-none opacity-60 font-mono text-[14px] md:text-[16px] text-[#00f0ff] drop-shadow-[0_0_8px_#00f0ff] font-bold">
-        §çΔπ£®ap18/WhatsAppMetaAI
+        §çΔπ£®ap18/wwsmobile sxcaner · Minomus✹
       </div>
     </div>
   );

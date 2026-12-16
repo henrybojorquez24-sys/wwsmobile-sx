@@ -42,7 +42,7 @@ export const AddAccountUserModal: React.FC<AddAccountUserModalProps> = ({
             {
               username: 'sofiav',
               fullHandle: 'sofiav_wsx@smobile.ai',
-              displayName: 'Sofía Valenzuela (Chromium Android)',
+              displayName: 'Sofía Valenzuela (Sistemobile DC)',
               avatar: '/src/assets/images/avatar_sofia_1794140295693.jpg',
             },
             {

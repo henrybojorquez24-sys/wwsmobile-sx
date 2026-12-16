@@ -25,6 +25,7 @@ import {
 import { MatrixNeonCanvas } from '../matrix/MatrixNeonCanvas';
 import { SafeMarkdown } from '../common/SafeMarkdown';
 import { VoiceLiveAIButtons } from './VoiceLiveAIButtons';
+import { speakSpanish, stopSpeaking } from '../../utils/speechVoiceService';
 
 export interface EtaMessage {
   id: string;
@@ -51,7 +52,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
     {
       id: 'welcome',
       sender: 'eta',
-      text: '★ Hola, soy **WWSMobile SX**, tu motor de inteligencia artificial en el ciberespacio. Cuento con las herramientas avanzadas adaptadas para este entorno Matrix: **/imagine** para generar imágenes, **/animate** para darles movimiento, **/search** para búsqueda en tiempo real, **/code** para desarrollo y análisis de Chromium, y **/voice** para interactuar por voz. ¿Qué deseas crear hoy?',
+      text: '★ Hola, soy **Gameta/GIA · Minomus✹**, el motor inteligente de **wwsmobile sxcaner**. Cuento con las herramientas del ecosistema **Sistemobile DC**: **/imagine** para generar imágenes, **/animate** para darles movimiento, **/search** para búsqueda en tiempo real, **/code** para análisis de **SXcaner** y **Gadrael**, y **/voice** para interactuar por voz. ¿Qué deseas crear hoy?',
       timestamp: 'Ahora',
       toolUsed: 'general',
     },
@@ -80,20 +81,16 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
   };
 
   const handleSpeakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      if (isSpeaking) {
-        setIsSpeaking(false);
-        return;
-      }
-      const utterance = new SpeechSynthesisUtterance(text.replace(/[*#`]/g, ''));
-      utterance.lang = 'es-ES';
-      utterance.rate = 1.05;
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      return;
     }
+    speakSpanish(text, {
+      onStart: () => setIsSpeaking(true),
+      onEnd: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
   };
 
   const handleSend = async (customPrompt?: string, forceTool?: typeof activeTool) => {
@@ -138,7 +135,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
         replyMsg = {
           id: `eta-${Date.now()}`,
           sender: 'eta',
-          text: data.reply || `🎨 **META ★ Imagine**: "${textToSend}"`,
+          text: data.reply || `🎨 **Gameta/GIA · Minomus✹**: "${textToSend}"`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           toolUsed: 'imagine',
           imageUrl:
@@ -164,9 +161,9 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           toolUsed: 'search',
           searchSources: [
-            { title: 'Chromium Issue 457696388 Tracker', url: 'https://issues.chromium.org/457696388' },
-            { title: 'Chromium Source: IntentHandler.java', url: 'https://source.chromium.org' },
-            { title: 'Android Intent Security Guidelines', url: 'https://developer.android.com' },
+            { title: 'Sistemobile DC · Registro Gadrael', url: 'https://sistemobile.ai.studio/' },
+            { title: 'Código Sistemobile: SistemobileRouter.java', url: 'https://sistemobile.ai.studio/' },
+            { title: 'Portal wwsmobile sxcaner', url: 'https://wwsmobile.ai.studio/' },
           ],
         };
       } else if (currentTool === 'code' || data.toolUsed === 'code') {
@@ -178,7 +175,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
           toolUsed: 'code',
           codeSnippet: {
             language: 'java',
-            code: `// META ★ Safe Intent Dispatching\npublic static boolean launchWhatsAppIntent(Context ctx, String waUrl) {\n    if (!IntentHandler.isWhatsAppUrl(waUrl)) return false;\n    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(waUrl));\n    intent.setPackage("com.whatsapp");\n    IntentHandler.sanitizeIntentForExternalApp(intent);\n    return IntentUtils.safeStartActivity(ctx, intent);\n}`,
+            code: `// Gameta/GIA · Gadrael Safe Route Dispatch\npublic static boolean launchSxcanerRoute(Context ctx, String targetUrl) {\n    if (!SistemobileRouter.isSxcanerLink(targetUrl)) return false;\n    RouteIntent route = new RouteIntent(RouteIntent.ACTION_VIEW, targetUrl);\n    route.setPackage("com.wwsmobile.sxcaner");\n    GadraelGuard.addTrustedExtras(route);\n    return MinomusCore.safeStart(ctx, route);\n}`,
           },
         };
       } else {
@@ -200,7 +197,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
       const fallbackMsg: EtaMessage = {
         id: `eta-${Date.now()}`,
         sender: 'eta',
-        text: `★ **WWSMobile SX AI**: He procesado tu solicitud en modo ciberespacio local. El motor de herramientas está enlazado a la matriz Matrix verde neón y sincronizado con WWSMobile SX y Chromium.`,
+        text: `★ **Gameta/GIA · Minomus✹**: He procesado tu solicitud en modo ciberespacio local. El motor está enlazado a la matriz neón y sincronizado con wwsmobile sxcaner y Sistemobile DC.`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         toolUsed: currentTool || 'general',
       };
@@ -216,7 +213,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
     if (p.startsWith('/imagine') || p.includes('imagina') || p.includes('genera una imagen'))
       return 'imagine';
     if (p.startsWith('/animate') || p.includes('anima') || p.includes('movimiento')) return 'animate';
-    if (p.startsWith('/search') || p.includes('busca') || p.includes('noticias') || p.includes('chromium'))
+    if (p.startsWith('/search') || p.includes('busca') || p.includes('noticias') || p.includes('sistemobile'))
       return 'search';
     if (p.startsWith('/code') || p.includes('codigo') || p.includes('programa') || p.includes('java'))
       return 'code';
@@ -234,18 +231,18 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
       {/* Cyber Overlay Grid lines */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#020b05]/70 via-transparent to-[#020b05]/90 z-0 pointer-events-none" />
 
-      {/* TOP HEADER: Brand & Holographic META ★ Logo */}
+      {/* TOP HEADER: Brand & Holographic Gameta/GIA Logo */}
       <header className="relative z-10 min-h-[4.5rem] py-2 px-4 sm:px-6 bg-[#04140a]/90 backdrop-blur-md border-b border-[#00ff66]/30 flex flex-wrap items-center justify-between gap-3 shadow-lg shadow-[#00ff66]/10 shrink-0 min-w-0">
         {/* Logo and Brand */}
         <div className="flex items-center gap-3 min-w-0 flex-1">
           {/* Holographic glowing ring around the logo */}
           <div className="relative flex items-center justify-center shrink-0">
-            {/* Pulsing neon halo (Meta AI inspired ring with neon green cyber styling) */}
+            {/* Pulsing neon halo */}
             <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#00ff66] via-[#39ff14] to-[#00ffcc] opacity-75 blur-xs animate-pulse" />
             <div className="relative w-11 h-11 rounded-full bg-[#031107] border border-[#00ff66] flex items-center justify-center p-1 overflow-hidden shadow-inner">
               <img
                 src="/public/assets/aistudio/Meta_AI_sai_logo_transparent_20261106_022746_37f859d2.png"
-                alt="WWSMobile SX Logo"
+                alt="Gameta/GIA · Minomus✹"
                 className="w-full h-full object-contain filter drop-shadow-[0_0_8px_#00ff66]"
               />
             </div>
@@ -255,14 +252,14 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-lg font-bold tracking-tight text-white flex flex-wrap items-center gap-1.5 font-mono">
-                <span className="text-[#39ff14] font-extrabold">WWSMobile SX</span>
+                <span className="text-[#39ff14] font-extrabold">Gameta/GIA · Minomus✹</span>
                 <span className="text-xs bg-[#00ff66]/20 text-[#39ff14] border border-[#00ff66]/40 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                  Motor IA Matrix
+                  Motor Matrix
                 </span>
               </h1>
             </div>
             <p className="text-[11px] text-[#6ee7b7]/80 font-mono truncate">
-              Herramientas de WWSMobile SX · Lluvia de código 3D Neón Verde
+              Herramientas de wwsmobile sxcaner · SXcaner &amp; Gadrael 3D
             </p>
           </div>
         </div>
@@ -300,15 +297,16 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
         {/* Voice Mode Quick Toggle */}
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => setIsVoiceActive(!isVoiceActive)}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
-              isVoiceActive
-                ? 'bg-[#39ff14] text-[#031107] font-bold shadow-[0_0_15px_#39ff14]'
-                : 'bg-[#062412] text-[#39ff14] border border-[#00ff66]/30 hover:bg-[#0b381d]'
-            }`}
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('voice-live-dock');
+              el?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono transition-all bg-[#062412] text-[#39ff14] border border-[#00ff66]/30 hover:bg-[#0b381d] cursor-pointer shadow-[0_0_10px_rgba(57,255,20,0.2)]"
+            title="Hablar en vivo con la IA"
           >
-            {isVoiceActive ? <Mic className="w-4 h-4 animate-bounce" /> : <MicOff className="w-4 h-4" />}
-            <span className="hidden sm:inline">Modo Voz META ★</span>
+            <Mic className="w-4 h-4 text-[#39ff14]" />
+            <span className="hidden sm:inline">Hablar en vivo IA (es-MX)</span>
           </button>
         </div>
       </header>
@@ -322,19 +320,19 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
             <div className="w-16 h-16 rounded-xl bg-[#020f06] border border-[#00ff66]/60 p-2 flex items-center justify-center shrink-0 shadow-lg">
               <img
                 src="/public/assets/aistudio/Meta_AI_sai_logo_transparent_20261106_022746_37f859d2.png"
-                alt="META ★ Logo"
+                alt="Gameta/GIA Logo"
                 className="w-full h-full object-contain filter drop-shadow-[0_0_6px_#00ff66]"
               />
             </div>
             <div className="space-y-1.5 flex-1 min-w-0">
               <h2 className="text-base font-bold text-white flex flex-wrap items-center gap-2 font-mono">
-                <span>Motor META ★ en Línea</span>
+                <span>Motor Gameta/GIA · Minomus✹ en Línea</span>
                 <span className="text-[10px] text-[#39ff14] font-semibold bg-[#39ff14]/10 border border-[#39ff14]/30 px-2 py-0.5 rounded">
                   Status: Activo 60 FPS
                 </span>
               </h2>
               <p className="text-xs text-[#a7f3d0] leading-relaxed">
-                Interactúa usando los mismos comandos que la IA de Meta (WhatsApp/Instagram): escribe{' '}
+                Interactúa con las herramientas propias de wwsmobile sxcaner: escribe{' '}
                 <code className="text-[#39ff14] bg-[#021307] px-1.5 py-0.5 rounded border border-[#00ff66]/30">
                   /imagine
                 </code>{' '}
@@ -342,16 +340,16 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
                 <code className="text-[#00ffcc] bg-[#021307] px-1.5 py-0.5 rounded border border-[#00ffcc]/30">
                   /animate
                 </code>{' '}
-                para darles vida, o haz cualquier pregunta sobre Chromium o Android.
+                para darles vida, o consulta sobre Sistemobile DC y Gadrael.
               </p>
 
               {/* Quick suggestion pills */}
               <div className="flex flex-wrap gap-2 pt-2">
                 {[
                   'Imagina una cascada de código Matrix verde neón',
-                  'Explica cómo IntentHandler.java filtra WhatsApp',
-                  'Anima el logotipo holográfico META ★',
-                  'Buscar estado de Chromium Issue #457696388',
+                  'Explica cómo SistemobileRouter protege enlaces wa.me',
+                  'Anima el logotipo holográfico Minomus✹',
+                  'Buscar estado de Sistemobile DC · Gadrael',
                 ].map((sugg, i) => (
                   <button
                     key={i}
@@ -379,7 +377,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
                   <div className="w-8 h-8 rounded-full bg-[#03180c] border border-[#00ff66] p-1 shrink-0 flex items-center justify-center shadow-md">
                     <img
                       src="/public/assets/aistudio/Meta_AI_sai_logo_transparent_20261106_022746_37f859d2.png"
-                      alt="META ★"
+                      alt="Gameta/GIA"
                       className="w-full h-full object-contain"
                     />
                   </div>
@@ -410,7 +408,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
                       <div className="relative overflow-hidden">
                         <img
                           src={msg.imageUrl}
-                          alt="META ★ Generated Matrix Art"
+                          alt="Arte Matrix Minomus✹"
                           className={`w-full max-h-80 object-cover ${
                             msg.isAnimated ? 'animate-pulse scale-102 transition-transform duration-1000' : ''
                           }`}
@@ -453,15 +451,15 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
                           <button
                             onClick={() =>
                               onShareToWhatsApp(
-                                `Arte generado por WWSMobile SX AI: ${msg.text.slice(0, 100)}`,
+                                `Arte generado por Gameta/GIA · Minomus✹: ${msg.text.slice(0, 100)}`,
                                 msg.imageUrl
                               )
                             }
                             className="flex items-center gap-1 px-2.5 py-1 bg-[#00a884] hover:bg-[#00a884]/90 text-[#020b05] font-semibold rounded transition-colors"
-                            title="Compartir en WWSMobile SX"
+                            title="Compartir en wwsmobile sxcaner"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
-                            <span>Enviar a WWSMobile SX</span>
+                            <span>Enviar a wwsmobile sxcaner</span>
                           </button>
                         )}
                       </div>
@@ -472,7 +470,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
                   {msg.codeSnippet && (
                     <div className="mt-3 rounded-lg overflow-hidden border border-[#00ff66]/30 bg-[#020a05] min-w-0 max-w-full">
                       <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#03160a] border-b border-[#00ff66]/20 text-xs font-mono text-[#a7f3d0]">
-                        <span className="truncate">{msg.codeSnippet.language} (Chromium Safe Intent)</span>
+                        <span className="truncate">{msg.codeSnippet.language} (Sistemobile DC · Gadrael)</span>
                         <button
                           onClick={() => handleCopy(msg.id, msg.codeSnippet!.code)}
                           className="flex items-center gap-1 text-[#39ff14] hover:underline shrink-0"
@@ -543,7 +541,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
                 <Sparkles className="w-4 h-4 text-[#39ff14]" />
               </div>
               <div className="flex items-center gap-1">
-                <span>META ★ sintetizando en la matriz</span>
+                <span>Gameta/GIA · Minomus✹ sintetizando</span>
                 <span className="animate-pulse">...</span>
               </div>
             </div>
@@ -553,40 +551,8 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
         </div>
       </div>
 
-      {/* VOICE MODE OVERLAY BAR (when voice mode is active) */}
-      {isVoiceActive && (
-        <div className="relative z-20 mx-4 md:mx-auto max-w-xl mb-2 p-3 rounded-xl bg-[#041a0e]/95 border border-[#39ff14] shadow-2xl backdrop-blur-lg flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-          <div className="flex items-center gap-3">
-            {/* Audio wave simulation bars */}
-            <div className="flex items-center gap-1 h-6">
-              {[4, 14, 22, 10, 18, 24, 8, 16, 12].map((height, i) => (
-                <div
-                  key={i}
-                  className="w-1 bg-[#39ff14] rounded-full animate-pulse"
-                  style={{
-                    height: `${height}px`,
-                    animationDelay: `${i * 120}ms`,
-                  }}
-                />
-              ))}
-            </div>
-            <span className="text-[#39ff14] font-bold">Modo Voz Activo · Escuchando...</span>
-          </div>
-
-          <button
-            onClick={() => {
-              handleSend('Hola META ★, ¿cómo funciona el IntentHandler de Android?');
-              setIsVoiceActive(false);
-            }}
-            className="px-3 py-1 bg-[#39ff14] text-[#020b05] font-bold rounded hover:bg-[#39ff14]/90"
-          >
-            Hablar ahora
-          </button>
-        </div>
-      )}
-
       {/* BOTTOM INPUT DOCK WITH 4 3D AI VOICE BUTTONS & TOOLS */}
-      <div className="relative z-20 p-3 sm:p-4 bg-[#031308]/90 backdrop-blur-md border-t border-[#00ff66]/30 shrink-0 min-w-0">
+      <div id="voice-live-dock" className="relative z-20 p-3 sm:p-4 bg-[#031308]/90 backdrop-blur-md border-t border-[#00ff66]/30 shrink-0 min-w-0">
         <div className="max-w-3xl mx-auto space-y-2.5 min-w-0">
           <VoiceLiveAIButtons
             compact={true}
@@ -671,7 +637,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Pregunta a META ★ o escribe /imagine, /animate, /search..."
+              placeholder="Pregunta a Gameta/GIA o escribe /imagine, /animate, /search..."
               className="flex-1 min-w-0 bg-transparent px-3 py-1.5 text-xs font-mono text-white placeholder-[#6ee7b7]/60 focus:outline-none"
             />
 
@@ -691,7 +657,7 @@ export const EtaAIEngine: React.FC<EtaAIEngineProps> = ({
               type="submit"
               disabled={!inputText.trim() || isLoading}
               className="p-2 bg-[#39ff14] hover:bg-[#39ff14]/90 disabled:opacity-40 text-[#020b05] rounded-lg font-bold transition-transform active:scale-95 shadow-md cursor-pointer shrink-0"
-              title="Enviar a META ★"
+              title="Enviar a Gameta/GIA"
             >
               <Send className="w-4 h-4" />
             </button>

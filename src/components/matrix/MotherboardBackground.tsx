@@ -118,7 +118,7 @@ export const MotherboardBackground: React.FC<MotherboardBackgroundProps> = ({
 
       ctx.font = "10px 'JetBrains Mono', monospace";
       ctx.fillStyle = 'rgba(255, 56, 80, 0.35)';
-      ctx.fillText("SOCKET LGA-466 // SSCANER-INTEL CORE", -150, -170);
+      ctx.fillText("SOCKET LGA-466 // SXCANER · GADRAEL CORE", -150, -170);
       ctx.fillText(`HARMONIC TELEMETRY: ${activeFrequency}`, -150, 185);
 
       ctx.restore();

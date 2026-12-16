@@ -183,7 +183,7 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
       const fullHandle = data.account?.fullHandle || `${usernameInput}${ACCOUNT_SUFFIX}`;
       setConfirmationMsg(
         data.confirmationMessage ||
-          `Tu cuenta WWSMobile SX fue registrada. Tu nombre de usuario para que tus amigos te busquen es: ${fullHandle}`
+          `Tu cuenta wwsmobile sxcaner fue registrada. Tu nombre de usuario para que tus amigos te busquen es: ${fullHandle}`
       );
       onAccountCreated({
         username: usernameInput,
@@ -194,7 +194,7 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
     } catch {
       const fullHandle = `${usernameInput}${ACCOUNT_SUFFIX}`;
       setConfirmationMsg(
-        `Tu cuenta WWSMobile SX fue registrada. Tu nombre de usuario para que tus amigos te busquen es: ${fullHandle}`
+        `Tu cuenta wwsmobile sxcaner fue registrada. Tu nombre de usuario para que tus amigos te busquen es: ${fullHandle}`
       );
       onAccountCreated({
         username: usernameInput,
@@ -212,7 +212,7 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
       <div className="flex items-center justify-between gap-2">
         <div className="text-xs font-semibold text-[#39ff14] flex items-center gap-1.5">
           <Smartphone className="w-4 h-4 shrink-0" />
-          <span>Registro de número y cuenta WWSMobile SX</span>
+          <span>Registro de número y cuenta wwsmobile sxcaner</span>
         </div>
         {step !== 'phone' && step !== 'done' && (
           <button
@@ -306,17 +306,18 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
       {step === 'otp' && (
         <div className="space-y-3 bg-[#0c1317] border border-[#2a3942] rounded-xl p-3.5">
           <div className="text-[11px] text-[#e9edef] leading-relaxed">
-            Pon los <strong className="text-[#39ff14]">4 dígitos</strong> que llegaron a tu WhatsApp o a tu correo{' '}
+            Pon los <strong className="text-[#39ff14]">4 dígitos</strong> que llegaron a tu cuenta de{' '}
+            <strong className="text-[#38bdf8]">wwsmobile sxcaner</strong> o a tu correo{' '}
             <a
               href="https://msn-digital.ai.studio/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#00a884] underline inline-flex items-center gap-0.5 hover:text-[#39ff14]"
             >
-              <span>msn-digital (https://msn-digital.ai.studio/)</span>
+              <span>MSN Correo Digital (https://msn-digital.ai.studio/)</span>
               <ExternalLink className="w-2.5 h-2.5" />
             </a>{' '}
-            o al correo de sugerencias de Gmail.
+            o a tu bandeja de Sistemobile.
           </div>
 
           {generatedDemoOtp && (
@@ -370,7 +371,7 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
 
           <div className="space-y-1.5">
             <label className="block text-[11px] text-[#e9edef] font-medium">
-              Escribe tu nombre de cuenta WWSMobile SX (ejemplo: <span className="font-mono text-[#39ff14]">scaner_wsx@smobile.ai</span>)
+              Escribe tu nombre de cuenta wwsmobile sxcaner (ejemplo: <span className="font-mono text-[#39ff14]">scaner_wsx@smobile.ai</span>)
             </label>
 
             {/* Input bar contains ONLY the username; _wsx@smobile.ai stays outside in text */}
@@ -457,7 +458,7 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
             <ShieldCheck className="w-5 h-5 text-[#39ff14] shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <span>Cuenta WWSMobile SX Activa</span>
+                <span>Cuenta wwsmobile sxcaner Activa</span>
                 <Sparkles className="w-3.5 h-3.5 text-[#39ff14]" />
               </div>
               <div className="flex items-center gap-2 bg-[#0c1317] border border-[#39ff14]/30 rounded-lg px-2.5 py-1.5">
@@ -489,7 +490,7 @@ export const PhoneAccountRegistration: React.FC<PhoneAccountRegistrationProps> =
 
           <div className="text-[11px] text-[#d1fae5] leading-relaxed bg-[#0c1317]/70 border border-[#00ff66]/20 rounded-lg p-2.5">
             {confirmationMsg ||
-              `Mensaje de registro enviado a WhatsApp, msn-digital (https://msn-digital.ai.studio/) y sugerencias de Gmail: tus amigos ya pueden agregarte buscando tu cuenta ${currentHandle} sin usar tu número de celular.`}
+              `Mensaje de registro enviado a wwsmobile sxcaner, MSN Correo Digital (https://msn-digital.ai.studio/) y Sistemobile DC: tus amigos ya pueden agregarte buscando tu cuenta ${currentHandle} sin usar tu número de celular.`}
           </div>
 
           <button

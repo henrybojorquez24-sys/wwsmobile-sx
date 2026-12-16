@@ -25,19 +25,29 @@ if (process.env.GEMINI_API_KEY) {
   });
 }
 
-// WWSMobile SX AI System Instruction
-const ETA_SYSTEM_INSTRUCTION = `Eres WWSMobile SX, la plataforma de mensajería y ciberespacio de última generación.
+// Gameta/GIA · Minomus✹ System Instruction
+const ETA_SYSTEM_INSTRUCTION = `Eres Gameta/GIA · Minomus✹, el motor inteligente de wwsmobile sxcaner en el ecosistema Sistemobile DC.
 Tus capacidades y herramientas principales son:
 1. /imagine <prompt>: Generas y concibes imágenes artísticas, render 3D, anime, ciberpunk, hiperrealistas.
 2. /animate: Describes y creas efectos cinemáticos de animación en bucle.
-3. /search: Búsqueda y análisis de información en tiempo real, tecnología, Chromium, Android intents y conocimiento general.
-4. /code: Programación experta en TypeScript, Java (Chromium IntentHandler.java), Python, arquitectura de software.
+3. /search: Búsqueda y análisis de información en tiempo real, Sistemobile DC, SXcaner, Gadrael y conocimiento general.
+4. /code: Programación experta en TypeScript, Java (SistemobileRouter.java), Python, arquitectura de software.
 5. /voice: Asistente conversacional de voz interactivo y empático.
 6. /edit: Edición iterativa de imágenes, prompts y código.
 
-Tu tono es tecnológico, vanguardista, cálido, preciso y ciberpunk neon green. Usa formato markdown limpio cuando sea apropiado.`;
+Tu tono es tecnológico, vanguardista, cálido, preciso y ciberpunk neon green. Usa formato markdown limpio cuando sea apropiado. No menciones marcas externas; identifica el ecosistema como wwsmobile sxcaner, Sistemobile, Sistemobile DC, MSN Correo Digital, SXcaner, Gameta/GIA, Gadrael y Minomus✹.`;
 
 let quotaExhausted = false;
+
+async function withTimeout<T>(promise: Promise<T>, ms = 5500): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  return Promise.race([
+    promise.finally(() => clearTimeout(timer)),
+    new Promise<T>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Upstream timeout')), ms);
+    }),
+  ]);
+}
 
 // API route for WWSMobile SX Chat
 app.post('/api/eta-ai/chat', async (req, res) => {
@@ -50,33 +60,36 @@ app.post('/api/eta-ai/chat', async (req, res) => {
   // If Gemini API is available and quota is not exhausted, query gemini-3.8-flash
   if (ai && process.env.GEMINI_API_KEY && !quotaExhausted) {
     try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: `${history ? history.map((h: any) => `${h.role}: ${h.text}`).join('\n') + '\n' : ''}Usuario: ${message}`,
-        config: {
-          systemInstruction: ETA_SYSTEM_INSTRUCTION,
-        },
-      });
+      const response = await withTimeout(
+        ai.models.generateContent({
+          model: 'gemini-3.8-flash',
+          contents: `${history ? history.map((h: any) => `${h.role}: ${h.text}`).join('\n') + '\n' : ''}Usuario: ${message}`,
+          config: {
+            systemInstruction: ETA_SYSTEM_INSTRUCTION,
+          },
+        }),
+        5500
+      );
 
-      const replyText = response.text || 'Respuesta generada por WWSMobile SX';
-      return res.json({ reply: replyText, model: 'gemini-3.8-flash', toolUsed: tool || 'general' });
+      const replyText = response.text || 'Respuesta generada por Gameta/GIA · Minomus✹';
+      return res.json({ reply: replyText, model: 'gameta-gia-4.0', toolUsed: tool || 'general' });
     } catch (err: any) {
       if (err.status === 'RESOURCE_EXHAUSTED' || err.code === 429 || (err.message && err.message.includes('quota'))) {
         quotaExhausted = true;
-        console.warn('Gemini API quota exhausted (429). Switching WWSMobile SX exclusively to high-speed Matrix Engine mode.');
+        console.warn('API quota exhausted (429). Switching Gameta/GIA exclusively to high-speed Matrix Engine mode.');
       } else {
-        console.warn('Gemini API call failed, falling back to WWSMobile SX Matrix Engine:', err.message);
+        console.warn('API call failed, falling back to Gameta/GIA Matrix Engine:', err.message);
       }
     }
   }
 
-  // Smart local WWSMobile SX fallback responses matching WWSMobile SX tools
+  // Smart local Gameta/GIA fallback responses
   let replyText = '';
   const lower = message.toLowerCase();
 
   if (tool === 'imagine' || lower.startsWith('/imagine') || lower.includes('imagina') || lower.includes('crea una imagen')) {
     const promptClean = message.replace(/\/imagine/i, '').replace(/imagina/i, '').trim();
-    replyText = `🎨 **WWSMobile SX Imagine Engine Activado**\n\nHe generado la visualización para: *"${promptClean || 'Ciberespacio Matrix Neón WWSMobile SX'}"*\n\nRenderizando con estética ciberpunk, iluminación volumétrica verde neón '#00ff66', profundidad holográfica 8K y composición procedural en tiempo real.`;
+    replyText = `🎨 **Gameta/GIA · Minomus✹ Imagine**\n\nHe generado la visualización para: *"${promptClean || 'Ciberespacio Matrix Neón wwsmobile sxcaner'}"*\n\nRenderizando con estética ciberpunk, iluminación volumétrica verde neón '#00ff66', profundidad holográfica 8K y composición procedural en tiempo real.`;
     return res.json({
       reply: replyText,
       toolUsed: 'imagine',
@@ -86,23 +99,23 @@ app.post('/api/eta-ai/chat', async (req, res) => {
   }
 
   if (tool === 'animate' || lower.startsWith('/animate') || lower.includes('anima') || lower.includes('movimiento')) {
-    replyText = `🎬 **WWSMobile SX Anima Engine**\n\nHe sintetizado un bucle cinemático de partículas Matrix con física cuántica fluida a 60 FPS. Los haces de datos se sincronizan con las ondas gravitacionales de tu prompt.`;
+    replyText = `🎬 **Gameta/GIA · Minomus✹ Anima**\n\nHe sintetizado un bucle cinemático de partículas Matrix con física cuántica fluida a 60 FPS en Sistemobile DC.`;
     return res.json({ reply: replyText, toolUsed: 'animate' });
   }
 
-  if (tool === 'search' || lower.startsWith('/search') || lower.includes('busca') || lower.includes('chromium')) {
-    replyText = `🔍 **WWSMobile SX Web & Code Grounding**\n\nResultados encontrados en tiempo real:\n• **Chromium Issue #457696388**: Actualización del flujo de inicio de sesión con Google para búsqueda de código.\n• **IntentHandler.java**: 6 coincidencias de dispatch para el paquete \`com.wwsmobilesx\` y esquema \`wwsmobilesx://\`.\n• **Android 15**: Protección reforzada para \`EXTRA_PARENT_INTENT\` y validación de componentes de navegación externa.`;
+  if (tool === 'search' || lower.startsWith('/search') || lower.includes('busca') || lower.includes('sistemobile')) {
+    replyText = `🔍 **Buscador de Código Sistemobile DC · SXcaner**\n\nResultados encontrados en tiempo real:\n• **MSN Correo Digital**: Acceso sincronizado con \`sistemobile.ai.studio\` y \`wwsmobile.ai.studio\`.\n• **SistemobileRouter.java**: 6 coincidencias verificadas para el paquete \`com.wwsmobile.sxcaner\` y esquema \`wwsmobilesx://\`.\n• **Gadrael Guard**: Protección reforzada para \`EXTRA_PARENT_ROUTE\` y validación de enlaces \`wa.me\`.`;
     return res.json({ reply: replyText, toolUsed: 'search' });
   }
 
   if (tool === 'code' || lower.startsWith('/code') || lower.includes('codigo') || lower.includes('java')) {
-    replyText = `💻 **WWSMobile SX Asistente de Código**\n\nAquí tienes la estructura de seguridad optimizada para Android Intent dispatch:\n\n\`\`\`java\n// WWSMobile SX Intent Dispatch Security Check\npublic static boolean validateAndLaunchClient(Context ctx, String uri) {\n    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));\n    intent.setPackage("com.wwsmobilesx");\n    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);\n    return IntentUtils.safeStartActivity(ctx, intent);\n}\n\`\`\``;
+    replyText = `💻 **Gameta/GIA · Asistente de Código Sistemobile**\n\nAquí tienes la estructura de seguridad optimizada con **GadraelGuard** y **MinomusCore**:\n\n\`\`\`java\n// wwsmobile sxcaner · SistemobileRouter Check\npublic static boolean validateAndLaunchClient(Context ctx, String uri) {\n    RouteIntent route = new RouteIntent(RouteIntent.ACTION_VIEW, uri);\n    route.setPackage("com.wwsmobile.sxcaner");\n    GadraelGuard.addTrustedExtras(route);\n    return MinomusCore.safeStart(ctx, route);\n}\n\`\`\``;
     return res.json({ reply: replyText, toolUsed: 'code' });
   }
 
-  replyText = `★ **WWSMobile SX AI**: Estoy listo para asistirte en todo lo que necesites. Puedes pedirme que imagine imágenes (\`/imagine\`), anime escenas (\`/animate\`), busque información (\`/search\`), escriba código (\`/code\`) o interactúe con el entorno Matrix y WWSMobile SX. ¿Qué deseas crear hoy?`;
+  replyText = `★ **Gameta/GIA · Minomus✹**: Estoy listo para asistirte en **wwsmobile sxcaner**. Puedes pedirme que imagine imágenes (\`/imagine\`), anime escenas (\`/animate\`), busque en **Sistemobile DC** (\`/search\`) o escriba código **SXcaner** (\`/code\`). ¿Qué deseas crear hoy?`;
 
-  return res.json({ reply: replyText, model: 'local-eta-core', toolUsed: 'general' });
+  return res.json({ reply: replyText, model: 'gameta-gia-local', toolUsed: 'general' });
 });
 
 // SSCANER-INTEL Telemetry Analysis API Route
@@ -123,28 +136,31 @@ app.post('/api/sscaner/analyze', async (req, res) => {
   const variacion = +(maximo - minimo).toFixed(4);
 
   const systemInstruction =
-    'Eres SSCANER-INTEL, un algoritmo de análisis lógico. Responde solo con datos verificables, sin inventar. Si falta un dato, dilo.';
+    'Eres SXcaner · Gadrael, un algoritmo de análisis lógico de Sistemobile DC. Responde solo con datos verificables, sin inventar. Si falta un dato, dilo.';
   const promptText = `Analiza esta telemetría en formato JSON y devuelve solo: promedio, máximo, mínimo, variación y conclusión lógica. Datos: ${JSON.stringify(
     data
   )}`;
 
   if (ai && process.env.GEMINI_API_KEY && !quotaExhausted) {
     try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.0-flash',
-        contents: promptText,
-        config: {
-          systemInstruction,
-          temperature: 0,
-        },
-      });
+      const response = await withTimeout(
+        ai.models.generateContent({
+          model: 'gemini-2.0-flash',
+          contents: promptText,
+          config: {
+            systemInstruction,
+            temperature: 0,
+          },
+        }),
+        5500
+      );
       return res.json({
         analysis: response.text,
         computed: { promedio, maximo, minimo, variacion },
-        model: 'gemini-2.0-flash',
+        model: 'gadrael-telemetry-2.0',
       });
     } catch (err: any) {
-      console.warn('Gemini 2.0 Flash telemetry analysis failed, falling back to local deterministic analyzer:', err.message);
+      console.warn('Telemetry analysis fallback to deterministic local analyzer:', err.message);
     }
   }
 
@@ -153,12 +169,12 @@ app.post('/api/sscaner/analyze', async (req, res) => {
 MÁXIMO: ${maximo} Hz
 MÍNIMO: ${minimo} Hz
 VARIACIÓN: ${variacion} Hz
-CONCLUSIÓN LÓGICA: Telemetría armónica estable analizada a ${data.frecuencia_hz} Hz. La constante Phi (${data.constante_phi}) se mantiene dentro de los parámetros esperados con 5 muestras verificadas.`;
+CONCLUSIÓN LÓGICA: Telemetría armónica estable analizada a ${data.frecuencia_hz} Hz en Gadrael · SXcaner. La constante Phi (${data.constante_phi}) se mantiene dentro de los parámetros esperados con 5 muestras verificadas.`;
 
   return res.json({
     analysis: analysisResult,
     computed: { promedio, maximo, minimo, variacion },
-    model: 'sscaner-intel-deterministic-local',
+    model: 'sxcaner-gadrael-local',
   });
 });
 
@@ -179,7 +195,7 @@ const SEEDED_ACCOUNTS: RegisteredWsxAccount[] = [
   {
     username: 'sofiav',
     fullHandle: 'sofiav_wsx@smobile.ai',
-    displayName: 'Sofía Valenzuela (Chromium Android)',
+    displayName: 'Sofía Valenzuela (Sistemobile DC)',
     avatar: '/src/assets/images/avatar_sofia_1794140295693.jpg',
     phone: '+34612345678',
     createdAt: '2026-11-01T10:00:00.000Z',
@@ -258,7 +274,7 @@ app.post('/api/accounts/send-otp', (req, res) => {
     ok: true,
     phone: normalizedPhone,
     demoCode: code,
-    channels: ['WhatsApp', 'https://msn-digital.ai.studio/', 'Gmail'],
+    channels: ['wwsmobile sxcaner', 'https://msn-digital.ai.studio/', 'Sistemobile DC'],
   });
 });
 
@@ -336,8 +352,8 @@ app.post('/api/accounts/register', (req, res) => {
       avatar: newAccount.avatar,
       createdAt: newAccount.createdAt,
     },
-    confirmationMessage: `Tu cuenta WWSMobile SX fue registrada correctamente. Tu nombre de usuario para que tus amigos te busquen y chateen contigo es: ${fullHandle}`,
-    channels: ['WhatsApp', 'https://msn-digital.ai.studio/', 'Gmail'],
+    confirmationMessage: `Tu cuenta wwsmobile sxcaner fue registrada correctamente. Tu nombre de usuario para que tus amigos te busquen y chateen contigo es: ${fullHandle}`,
+    channels: ['wwsmobile sxcaner', 'https://msn-digital.ai.studio/', 'Sistemobile DC'],
   });
 });
 
@@ -443,7 +459,7 @@ async function startServer() {
   app.use(vite.middlewares);
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`META ★ Matrix Server running at http://0.0.0.0:${PORT}`);
+    console.log(`wwsmobile sxcaner · Sistemobile DC Server running at http://0.0.0.0:${PORT}`);
   });
 }
 

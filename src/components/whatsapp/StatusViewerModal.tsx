@@ -133,7 +133,7 @@ export const StatusViewerModal: React.FC<StatusViewerModalProps> = ({
           {current.imageUrl && (
             <img
               src={current.imageUrl}
-              alt="Story"
+              alt="Estado público wwsmobile sxcaner"
               referrerPolicy="no-referrer"
               className="w-48 h-48 rounded-xl object-cover shadow-xl mb-4 border border-white/10"
             />
